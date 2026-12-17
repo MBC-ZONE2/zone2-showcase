@@ -429,18 +429,17 @@ function makeScene(canvas, I, B, M) {
     });
   }
   function voiceLine(n, x, y, w, col, still) {
-    const clock = state.clock ?? t;
     let arr = B.lv[n],
-      s = arr[Math.floor(clock * 20)] || 0;
+      s = arr[Math.floor(t * 20)] || 0;
     for (let i = 0; i < 89; i++) {
-      let a = still ? (i * 13 + 11) % 86 : arr[Math.floor(clock * 20) - 44 + i] || 0;
+      let a = still ? (i * 13 + 11) % 86 : arr[Math.floor(t * 20) - 44 + i] || 0;
       const h = 4 + Math.max(0, Math.sin((Math.PI * i) / 88)) ** 0.5 * a * 0.72;
       box(x + (w * i) / 89, y - h / 2, (w / 89) * 0.57, h, i < 45 ? col : '#627393', 4);
     }
     return s / 100;
   }
   function speak(n) {
-    let clip = B.sub[n].filter((a) => a[0] <= (state.clock ?? t)).at(-1);
+    let clip = B.sub[n].filter((a) => a[0] <= t).at(-1);
     return clip ? clip[1] : '';
   }
   function caption(n) {
@@ -496,9 +495,12 @@ function makeScene(canvas, I, B, M) {
     },
     agent() {
       bg('#080e20');
-      let still = state.still,
-        pod = !still && t >= 20.84 && t < 65.54,
-        back = !still && t >= 65.54,
+      const still = state.still,
+        cues = B.sub[2],
+        back = !still && t >= cues.at(-1)[0],
+        pod = !still && !back && t >= cues[1][0],
+        summary = t >= cues.at(-3)[0],
+        local = t >= 22.2,
         co = pod ? '#ffad78' : LIME;
       top(
         still ? '존투   ×   오늘의 충북' : pod ? '오늘의 충북    /    팟캐스트' : '존투    /    공론장',
@@ -506,37 +508,28 @@ function makeScene(canvas, I, B, M) {
         true,
       );
       let amp = voiceLine(2, 102, 803, 877, co, still);
-      const lines = still
-        ? ['광역버스 두 노선,', '옥천 주민에게는?']
-        : back
-          ? [isShort ? '바로' : '국장님, 바로', '내보내도 될까요?']
-          : t < 4.18
-            ? ['안녕하세요,', '존투입니다.']
-            : t < 7.95
-              ? ['충북 전체로 보면', '몇 개 노선일까요?']
-              : t < 15.16
-                ? ['여행 가방을 들었다면', '갈아타야 할까요?']
-                : t < 20.84
-                  ? ['오늘의 충북,', isShort ? '두 편집국은 뭐라고 했죠?' : '두 편집국은 뭐랬죠?']
-                  : t < 40.79
-                    ? ['보은과 옥천에서', '공항으로 두 노선']
-                    : t < 54.25
-                      ? ['옥천에서 한 번 타면', '공항까지 쭉']
-                      : ['광역 교통망과', '주민의 출근길'];
-      if (t >= 54.25 && pod) lines[1] = '주민의 이동';
-      let label = still
+      const lines = back
+        ? ['', '내보낼까요?']
+        : !pod
+          ? ['같은 버스,', '다른 뉴스죠!']
+          : summary
+            ? ['광역 교통망과', '주민의 이동']
+            : local
+              ? ['옥천에서 한 번 타면', '공항까지 쭉']
+              : ['보은과 옥천에서', '공항으로 두 노선'];
+      const label = still
         ? 'AI 에이전트와 아침 방송'
-        : pod
-          ? t < 40.79
-            ? 'MBC충북이 본 교통망'
-            : t < 54.25
+        : !pod
+          ? 'AI 에이전트   /   존투'
+          : summary
+            ? '나란히 읽은 두 보도'
+            : local
               ? '옥천신문이 본 일상'
-              : '나란히 읽은 두 보도'
-          : 'AI 에이전트   /   존투';
+              : 'MBC충북이 본 교통망';
       circle(119, 257, 11, co);
       txt(label, 149, 268, 33, co, 7);
       txt(lines[0], 97, 437, 91, WHT, 8, 'left', 1020);
-      txt(lines[1], 92, 594, 117, co, 9, 'left', 1025);
+      txt(lines[1], 92, back ? 522 : 594, 117, co, 9, 'left', 1025);
       txt(
         pod
           ? '2027년 7월 도입 예정   ·   12월 8일 원음'
@@ -552,7 +545,7 @@ function makeScene(canvas, I, B, M) {
       if (pod) {
         halo(1474, 528, 204, '#ff975c');
         phone('ep', 1473, 524, 335, 0.012 * Math.sin(t * 0.54));
-        let name = t < 40.79 ? 'MBC충북' : t < 54.25 ? '옥천신문' : '크로스뷰';
+        const name = summary ? '크로스뷰' : local ? '옥천신문' : 'MBC충북';
         box(1246, 642, 456, 100, '#ffae78', 16);
         txt(name, 1474, 708, 48, K, 9, 'center');
       } else pulseBall(1470, 525, 263, co, amp, '존투');
@@ -563,8 +556,9 @@ function makeScene(canvas, I, B, M) {
     show() {
       bg('#0a1021');
       const still = state.still,
-        on = !still && t >= 6.45 && t < 45.9,
-        done = !still && t >= 45.9,
+        cues = B.sub[10],
+        done = !still && t >= cues.at(-1)[0],
+        on = !still && !done && t >= cues[1][0],
         col = on ? '#ffab73' : LIME;
       img('white', 98, 72, 191);
       txt('오늘의 존투    /    2026. 12. 06', 326, 102, 29, WHT, 7);
@@ -577,29 +571,23 @@ function makeScene(canvas, I, B, M) {
           : 'AI 에이전트   /   존투';
       circle(117, 259, 10, col);
       txt(field, 146, 270, 33, col, 7);
-      let a = still
-        ? ['제가 좀 합니다.', '중부고속도로 편']
-        : done
-          ? isShort
-            ? ['한 편 더', '갈까요?']
-            : ['국장님,', '한 편 더 갈까요?']
-          : !on
-            ? isShort
-              ? ['제가 좀', '합니다.']
-              : ['제가 좀 합니다.', '딱 한 편만요.']
-            : t < 17.6
-              ? ['중부고속도로', '6차선 확장']
-              : t < 22.9
-                ? ['공사비 100억 원', '설계비 10억 원']
-                : t < 33.55
-                  ? ['중부고속도로 확장', '공론 온도 55°']
-                  : t < 37.58
-                    ? ['옥천 공고', '12월 7일 마감 2건']
-                    : ['지역 이동에', '어떤 변화가 필요할까요?'];
+      const a = done
+        ? ['한 편', '더요?']
+        : !on
+          ? ['그럼요!', '중부고속도로 편']
+          : t < cues[3][0]
+            ? ['중부고속도로', '6차선 확장']
+            : t < cues[4][0]
+              ? ['공사비 100억 원', '설계비 10억 원']
+              : t < cues[6][0]
+                ? ['중부고속도로 확장', '공론 온도 55°']
+                : t < cues[7][0]
+                  ? ['옥천 공고', '12월 7일 마감 2건']
+                  : ['지역 이동에', '어떤 변화가 필요할까요?'];
       txt(a[0], 93, 436, 101, WHT, 9, 'left', 1031);
       txt(a[1], 91, 581, 112, col, 9, 'left', 1040);
       txt(
-        on && t >= 22.9 && t < 33.55
+        on && t >= cues[4][0] && t < cues[6][0]
           ? '공론 온도계   ·   12.06  06:30 산출'
           : 'YouTube   /   @zone2official    ·    중부고속도로 편',
         101,
@@ -1252,8 +1240,8 @@ if (typeof module !== 'undefined') module.exports = makeScene;
   'use strict';
   if (!isLive) return;
   const edition = isShort ? '짧은판' : '기본판';
-  const totalLabel = isShort ? shortTime : '10분';
-  document.title = 'ZONE-2 | 성과나눔회 현장 발표 v4 · 존투 ' + edition;
+  const totalLabel = isShort ? shortTime : liveTime;
+  document.title = 'ZONE-2 | 성과나눔회 현장 발표 v5 · 존투 ' + edition;
   const $ = (k) => document.getElementById(k),
     st = $('stage'),
     view = $('view'),
@@ -1272,8 +1260,8 @@ if (typeof module !== 'undefined') module.exports = makeScene;
     freeze();
     openMode(isShort ? 'live' : 'short');
   };
-  media[1].src = isShort ? 'media/audio-podcast-short.mp3' : 'media/audio-podcast-v4.mp3';
-  media[9].src = isShort ? 'media/video-shorts-short.mp4' : 'media/video-shorts-v4.mp4';
+  media[1].src = isShort ? 'media/audio-podcast-short-v5.mp3' : 'media/audio-podcast-live-v5.mp3';
+  media[9].src = 'media/video-shorts-v5.mp4';
   last.width = 1920;
   last.height = 1080;
   const mm = (s) =>
@@ -1342,8 +1330,9 @@ if (typeof module !== 'undefined') module.exports = makeScene;
     const gid = ++gen;
     if (reset || m.ended) m.currentTime = 0;
     $('blocked').hidden = true;
-    m.play().catch(() => {
-      if (gid === gen && m === snd()) {
+    m.play().catch((error) => {
+      // 재생 준비 중 노트나 일시정지로 멈춘 경우에는 음성 차단 안내가 필요 없습니다.
+      if (error.name !== 'AbortError' && gid === gen && m === snd()) {
         $('blocked').textContent = '소리 켜고 답변 시작';
         $('blocked').hidden = false;
         wake();
@@ -1464,14 +1453,7 @@ if (typeof module !== 'undefined') module.exports = makeScene;
       const cc = mm(t) + ' / ' + mm(info[q].d - (q === 9 ? 1 : 0));
       if ($('count').textContent !== cc) $('count').textContent = cc;
     }
-    // 단축 녹음의 파형과 자막은 현재 시각, 화면 동작은 원래 장면 시각을 따른다.
-    let sceneTime = t;
-    if (m && isShort) {
-      const [start, source, end] = cuts[q + 1].findLast(([at]) => at <= t);
-      sceneTime = Math.min(source + (t - start), end);
-      if (q === 1 && start === cuts[2][2][0]) sceneTime = Math.max(sceneTime, 54.25);
-    }
-    draw(q, sceneTime, { ...opts, sub, clock: t });
+    draw(q, t, { ...opts, sub });
     if (!reduce && q > 0 && u < 0.38) {
       let k = Motion.ease(u / 0.38);
       const w = Math.floor((1 - k) * 1920);
@@ -1557,14 +1539,14 @@ if (typeof module !== 'undefined') module.exports = makeScene;
     text('b', '1장 끝   “존투, 요즘 공론장 어떠니?”');
     text(
       'p',
-      '넘기면 2장에서 존투와 아침 방송이 ' +
+      '넘기면 2장에서 “같은 버스, 다른 뉴스죠!”로 시작해 아침 방송이 이어집니다. 총 ' +
         info[1].d +
-        '초간 대화합니다. “바로 내보내도 될까요?” 다음에 3장으로 넘겨 직접 답하세요.',
+        '초입니다. “내보낼까요?”가 끝나면 3장으로 넘겨 직접 답하세요.',
     );
     text('b', '9장 끝   “야 너 쇼츠도 만든다며?”');
     text(
       'p',
-      '넘기면 10장에서 “제가 좀 합니다”와 쇼츠 한 편이 이어집니다. “한 편 더 갈까요?”에 “됐다, 그만해” 하고 넘기세요.',
+      '넘기면 10장에서 “그럼요!”와 쇼츠 한 편이 이어집니다. “한 편 더요?”에 “됐다, 그만해.” 하고 넘기세요.',
     );
     text(
       'p',

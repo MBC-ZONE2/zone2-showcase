@@ -2,16 +2,16 @@
 <html lang="ko"><head>
 <meta charset="utf-8"><meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>ZONE-2 | 2026 성과나눔회 · 영상과 현장 발표 v4</title>
-<link rel="stylesheet" href="fonts.css?v=1218">
+<title>ZONE-2 | 2026 성과나눔회 · 영상과 현장 발표 v5</title>
+<link rel="stylesheet" href="fonts.css?v=1218-v5">
 </head><body>
-<template id="cover"><link rel="stylesheet" href="film.css?v=1218">
+<template id="cover"><link rel="stylesheet" href="film.css?v=1218-v5">
 <main id="stage" aria-label="ZONE-2 2026 성과나눔회 발표"><canvas id="view" width="1920" height="1080" aria-label="16장 인터랙티브 발표"></canvas><video id="intro" muted playsinline preload="auto" src="media/video-intro.mp4" hidden></video><video id="brand" muted playsinline preload="auto" hidden src="media/video-brand.mp4"></video><audio id="speech" preload="auto" src="media/audio-speech.m4a"></audio>
-<div id="start"><button id="launch"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M5 2v20l17-10z"/></svg>영상으로 보기 <small>03:54</small></button><button id="live">직접 발표하기 <small>기본판 · 10분</small></button><button id="brief">존투 짧은판 <small id="briefTime"></small></button></div>
+<div id="start"><button id="launch"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M5 2v20l17-10z"/></svg>영상으로 보기 <small>03:54</small></button><button id="live">직접 발표하기 <small id="liveTime"></small></button><button id="brief">존투 짧은판 <small id="briefTime"></small></button></div>
 <nav id="tools" aria-label="발표 조작" hidden><button id="play" aria-label="영상 재생 또는 일시정지" title="영상 재생 또는 일시정지 (스페이스)">▶</button><button id="prev" aria-label="이전 장">←</button><span id="counter">01 / 16</span><button id="next" aria-label="다음 장">→</button><span class="sep"></span><button id="menu">목차</button><span id="label"></span><input type="range" id="seek" min="0" max="233.7" value="0" step="0.01" aria-label="영상 시간 이동"><button id="back">처음</button><button id="talk">직접 발표</button><button id="memo">영상 대사</button><button id="refs">집계 기준</button><button id="cc" aria-label="자막" aria-pressed="true">자막</button><button id="full" aria-label="전체 화면">전체 화면</button></nav>
 <div id="popup" hidden><article id="panel" role="dialog" aria-modal="true" aria-label="발표 상세"><button id="close" aria-label="닫기">×</button><div id="content"></div></article></div><div id="msg" hidden></div><span role="status" class="sr" id="status"></span><div id="startup">ZONE-2</div></main>
 </template>
-<template id="presentation"><link rel="stylesheet" href="style.css?v=1218">
+<template id="presentation"><link rel="stylesheet" href="style.css?v=1218-v5">
 <main id="stage" aria-label="ZONE-2 성과나눔회 현장 발표"><canvas width="1920" height="1080" tabindex="0" id="view" aria-label="발표 자료"></canvas><audio preload="auto" id="pod"></audio><video id="short" playsinline preload="auto" hidden></video><div id="reveal"></div><nav aria-label="발표 조작"><button id="front" title="영상과 발표 선택 화면">처음</button><button id="prev" aria-label="이전 장">←</button><b id="pos" aria-live="polite"></b><button id="next" class="primary" aria-label="다음 장">→</button><button id="list">목차</button><button id="variant" title="발표판 바꾸기"></button><div id="mode"><div id="modes"></div><span id="count"></span></div><button id="big" hidden>원본 확대</button><button id="note">노트</button><button id="help">사용법</button><button id="full">전체 화면</button></nav><div id="hint" hidden></div><button id="blocked" hidden>답변 시작</button><div id="loading" role="status">ZONE-2　현장 발표 준비 중</div></main><dialog id="dlg" aria-labelledby="title"><div id="head"><h2 id="title"></h2><button id="exit">닫기</button></div><div id="body"></div></dialog>
 
 </template>
@@ -22,9 +22,9 @@ const isLive = isShort || mode === 'live';
 function openMode(next) { location.search = next ? '?mode=' + next : ''; }
 document.body.prepend(document.getElementById(isLive ? 'presentation' : 'cover').content.cloneNode(true));
 </script>
-<script src="content.js?v=1218"></script>
-<script src="app.js?v=1218"></script>
-<script src="film.js?v=1218"></script>
+<script src="content.js?v=1218-v5"></script>
+<script src="app.js?v=1218-v5"></script>
+<script src="film.js?v=1218-v5"></script>
 </body></html>
 
 <!-- Pretendard font
