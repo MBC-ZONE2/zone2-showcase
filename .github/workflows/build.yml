@@ -1,0 +1,22 @@
+name: 현장용 한 파일 발표본 빌드
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 자바스크립트 문법 검사
+        run: node --check content.js && node --check app.js
+      - name: 한 파일 발표본 만들기
+        run: python3 build.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ZONE2_Interactive
+          path: dist/ZONE2_Interactive.html
+          retention-days: 30
