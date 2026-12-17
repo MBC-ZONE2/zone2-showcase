@@ -20,13 +20,17 @@ def inline(m):
     return f'data:{MIME[m.group(1)]};base64,' + base64.b64encode(path.read_bytes()).decode()
 
 
+def embed(m):
+    f = m.group(1) or m.group(2)
+    text = (SRC / f).read_text(encoding='utf-8')
+    if f.endswith('.css'):
+        return '<style>' + text + '</style>'
+    return '<script>' + text + '</script>'
+
+
 html = (SRC / 'index.html').read_text(encoding='utf-8')
-css = (SRC / 'style.css').read_text(encoding='utf-8')
-js = (SRC / 'content.js').read_text(encoding='utf-8') + '\n' + (SRC / 'app.js').read_text(encoding='utf-8')
-html = re.sub(r'<link rel="stylesheet" href="style\.css(?:\?v=[\w-]+)?">',
-              lambda _: '<style>' + css + '</style>', html, count=1)
-html = re.sub(r'<script src="content\.js(?:\?v=[\w-]+)?"></script><script src="app\.js(?:\?v=[\w-]+)?"></script>',
-              lambda _: '<script>' + js + '</script>', html, count=1)
+html = re.sub(r'<link rel="stylesheet" href="([\w-]+\.css)(?:\?v=[\w-]+)?">|'
+              r'<script src="([\w-]+\.js)(?:\?v=[\w-]+)?"></script>', embed, html)
 if '<script src=' in html or 'rel="stylesheet"' in html:
     raise SystemExit('스크립트 또는 스타일을 한 파일에 넣지 못했습니다.')
 html = re.sub(r'(?:media|fonts)/[\w-]+\.(jpg|png|mp4|m4a|mp3|woff2)', inline, html)
