@@ -1,4 +1,4 @@
-// 05의 영상 재생용 장면과 내레이션. 현장 진행은 app.js의 v4를 사용합니다.
+// 05의 영상 재생용 장면과 내레이션. 현장 진행은 app.js의 v5를 사용합니다.
 (() => {
   if (isLive) return;
   const files = { ...sources, run: 'media/img-run.jpg' };
@@ -1643,6 +1643,7 @@
       stop();
       openMode('short');
     };
+    $('liveTime').textContent = '기본판 · ' + liveTime;
     $('briefTime').textContent = shortTime;
     async function init() {
       await Promise.all([
