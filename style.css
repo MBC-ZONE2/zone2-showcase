@@ -1,38 +1,3 @@
-@font-face {
-  font-family: p5;
-  font-weight: 400;
-  font-style: normal;
-  src: url(fonts/p5.woff2) format('woff2');
-  font-display: swap;
-}
-@font-face {
-  font-family: p6;
-  font-weight: 400;
-  font-style: normal;
-  src: url(fonts/p6.woff2) format('woff2');
-  font-display: swap;
-}
-@font-face {
-  font-family: p7;
-  font-weight: 400;
-  font-style: normal;
-  src: url(fonts/p7.woff2) format('woff2');
-  font-display: swap;
-}
-@font-face {
-  font-family: p8;
-  font-weight: 400;
-  font-style: normal;
-  src: url(fonts/p8.woff2) format('woff2');
-  font-display: swap;
-}
-@font-face {
-  font-family: p9;
-  font-weight: 400;
-  font-style: normal;
-  src: url(fonts/p9.woff2) format('woff2');
-  font-display: swap;
-}
 * {
   box-sizing: border-box;
 }
@@ -319,4 +284,15 @@ td:last-child {
   nav {
     transition: none;
   }
+}
+
+#variant {
+  color: #d5ff65;
+  background: #233344;
+}
+nav {
+  gap: 0.43cqw;
+}
+nav button {
+  padding: 0.57em 0.72em;
 }

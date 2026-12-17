@@ -429,17 +429,18 @@ function makeScene(canvas, I, B, M) {
     });
   }
   function voiceLine(n, x, y, w, col, still) {
+    const clock = state.clock ?? t;
     let arr = B.lv[n],
-      s = arr[Math.floor(t * 20)] || 0;
+      s = arr[Math.floor(clock * 20)] || 0;
     for (let i = 0; i < 89; i++) {
-      let a = still ? (i * 13 + 11) % 86 : arr[Math.floor(t * 20) - 44 + i] || 0;
+      let a = still ? (i * 13 + 11) % 86 : arr[Math.floor(clock * 20) - 44 + i] || 0;
       const h = 4 + Math.max(0, Math.sin((Math.PI * i) / 88)) ** 0.5 * a * 0.72;
       box(x + (w * i) / 89, y - h / 2, (w / 89) * 0.57, h, i < 45 ? col : '#627393', 4);
     }
     return s / 100;
   }
   function speak(n) {
-    let clip = B.sub[n].filter((a) => a[0] <= t).at(-1);
+    let clip = B.sub[n].filter((a) => a[0] <= (state.clock ?? t)).at(-1);
     return clip ? clip[1] : '';
   }
   function caption(n) {
@@ -508,7 +509,7 @@ function makeScene(canvas, I, B, M) {
       const lines = still
         ? ['광역버스 두 노선,', '옥천 주민에게는?']
         : back
-          ? ['국장님, 바로', '내보내도 될까요?']
+          ? [isShort ? '바로' : '국장님, 바로', '내보내도 될까요?']
           : t < 4.18
             ? ['안녕하세요,', '존투입니다.']
             : t < 7.95
@@ -516,7 +517,7 @@ function makeScene(canvas, I, B, M) {
               : t < 15.16
                 ? ['여행 가방을 들었다면', '갈아타야 할까요?']
                 : t < 20.84
-                  ? ['오늘의 충북,', '두 편집국은 뭐랬죠?']
+                  ? ['오늘의 충북,', isShort ? '두 편집국은 뭐라고 했죠?' : '두 편집국은 뭐랬죠?']
                   : t < 40.79
                     ? ['보은과 옥천에서', '공항으로 두 노선']
                     : t < 54.25
@@ -579,9 +580,13 @@ function makeScene(canvas, I, B, M) {
       let a = still
         ? ['제가 좀 합니다.', '중부고속도로 편']
         : done
-          ? ['국장님,', '한 편 더 갈까요?']
+          ? isShort
+            ? ['한 편 더', '갈까요?']
+            : ['국장님,', '한 편 더 갈까요?']
           : !on
-            ? ['제가 좀 합니다.', '딱 한 편만요.']
+            ? isShort
+              ? ['제가 좀', '합니다.']
+              : ['제가 좀 합니다.', '딱 한 편만요.']
             : t < 17.6
               ? ['중부고속도로', '6차선 확장']
               : t < 22.9
@@ -1245,6 +1250,10 @@ function makeScene(canvas, I, B, M) {
 if (typeof module !== 'undefined') module.exports = makeScene;
 (() => {
   'use strict';
+  if (!isLive) return;
+  const edition = isShort ? '짧은판' : '기본판';
+  const totalLabel = isShort ? shortTime : '10분';
+  document.title = 'ZONE-2 | 성과나눔회 현장 발표 v4 · 존투 ' + edition;
   const $ = (k) => document.getElementById(k),
     st = $('stage'),
     view = $('view'),
@@ -1254,6 +1263,17 @@ if (typeof module !== 'undefined') module.exports = makeScene;
     I = { clip: media[9] },
     ctx = view.getContext('2d'),
     last = document.createElement('canvas');
+  $('front').onclick = () => {
+    freeze();
+    openMode('');
+  };
+  $('variant').textContent = isShort ? '기본판으로' : '짧은판으로';
+  $('variant').onclick = () => {
+    freeze();
+    openMode(isShort ? 'live' : 'short');
+  };
+  media[1].src = isShort ? 'media/audio-podcast-short.mp3' : 'media/audio-podcast-v4.mp3';
+  media[9].src = isShort ? 'media/video-shorts-short.mp4' : 'media/video-shorts-v4.mp4';
   last.width = 1920;
   last.height = 1080;
   const mm = (s) =>
@@ -1360,6 +1380,7 @@ if (typeof module !== 'undefined') module.exports = makeScene;
     $('big').hidden = !ex[n];
     $('modes').replaceChildren();
     $('count').textContent = '';
+    if (q === 0) $('count').textContent = '존투 ' + edition + ' · ' + totalLabel;
     if (m) {
       button('일시정지', toggle).id = 'hold';
       button('처음부터 듣기', () => play(true));
@@ -1440,10 +1461,17 @@ if (typeof module !== 'undefined') module.exports = makeScene;
     if (m) {
       const l = m.ended ? '다시 듣기' : m.paused ? '계속 듣기' : '일시정지';
       if ($('hold').textContent !== l) $('hold').textContent = l;
-      const cc = mm(t) + ' / ' + mm(q === 1 ? 70 : 48);
+      const cc = mm(t) + ' / ' + mm(info[q].d - (q === 9 ? 1 : 0));
       if ($('count').textContent !== cc) $('count').textContent = cc;
     }
-    draw(q, t, { ...opts, sub });
+    // 단축 녹음의 파형과 자막은 현재 시각, 화면 동작은 원래 장면 시각을 따른다.
+    let sceneTime = t;
+    if (m && isShort) {
+      const [start, source, end] = cuts[q + 1].findLast(([at]) => at <= t);
+      sceneTime = Math.min(source + (t - start), end);
+      if (q === 1 && start === cuts[2][2][0]) sceneTime = Math.max(sceneTime, 54.25);
+    }
+    draw(q, sceneTime, { ...opts, sub, clock: t });
     if (!reduce && q > 0 && u < 0.38) {
       let k = Motion.ease(u / 0.38);
       const w = Math.floor((1 - k) * 1920);
@@ -1495,7 +1523,7 @@ if (typeof module !== 'undefined') module.exports = makeScene;
     body.append(tb);
   }
   function toc() {
-    open('발표 순서  /  10분');
+    open('발표 순서 · 존투 ' + edition + ' / ' + totalLabel);
     const g = document.createElement('div');
     g.id = 'toc';
     for (let [i, a] of info.entries()) {
@@ -1503,7 +1531,8 @@ if (typeof module !== 'undefined') module.exports = makeScene;
       b.innerHTML = '<b>' + String(i + 1).padStart(2, '0') + '</b>';
       b.append(a.title);
       let sm = document.createElement('small');
-      sm.textContent = i === 9 ? '쇼츠 포함 48초 + 응답 1초' : (media[i] ? '음성 · ' : '') + a.d + '초';
+      sm.textContent =
+        i === 9 ? '쇼츠 포함 ' + (a.d - 1) + '초 + 응답 1초' : (media[i] ? '음성 · ' : '') + a.d + '초';
       b.append(sm);
       b.onclick = () => go(i);
       if (media[i]) b.className = 'hot';
@@ -1520,7 +1549,7 @@ if (typeof module !== 'undefined') module.exports = makeScene;
     if (a.cue) text('p', '국장님  “' + a.cue + '”', 'cue');
   }
   function help() {
-    open('현장 진행  /  10분');
+    open('현장 진행 · 존투 ' + edition + ' / ' + totalLabel);
     text(
       'p',
       '1장에서 바로 시작합니다. 화살표·페이지 키·리모컨으로 한 장씩 진행합니다. 화면 오른쪽을 눌러도 다음 장으로 넘어갑니다. 녹음된 응답이므로 마이크는 필요 없습니다.',
@@ -1528,7 +1557,9 @@ if (typeof module !== 'undefined') module.exports = makeScene;
     text('b', '1장 끝   “존투, 요즘 공론장 어떠니?”');
     text(
       'p',
-      '넘기면 2장에서 존투와 아침 방송이 70초간 대화합니다. “바로 내보내도 될까요?” 다음에 3장으로 넘겨 직접 답하세요.',
+      '넘기면 2장에서 존투와 아침 방송이 ' +
+        info[1].d +
+        '초간 대화합니다. “바로 내보내도 될까요?” 다음에 3장으로 넘겨 직접 답하세요.',
     );
     text('b', '9장 끝   “야 너 쇼츠도 만든다며?”');
     text(
