@@ -500,7 +500,7 @@ function makeScene(canvas, I, B, M) {
         back = !still && t >= cues.at(-1)[0],
         pod = !still && !back && t >= cues[1][0],
         summary = t >= cues.at(-3)[0],
-        local = t >= 22.2,
+        local = cues.length > 6 && t >= cues[6][0],
         co = pod ? '#ffad78' : LIME;
       top(
         still ? '존투   ×   오늘의 충북' : pod ? '오늘의 충북    /    팟캐스트' : '존투    /    공론장',
@@ -532,7 +532,7 @@ function makeScene(canvas, I, B, M) {
       txt(lines[1], 92, back ? 522 : 594, 117, co, 9, 'left', 1025);
       txt(
         pod
-          ? '2027년 7월 도입 예정   ·   12월 8일 원음'
+          ? '2027년 7월 도입 예정   ·   12월 8일 방송 원고 재녹음'
           : back
             ? '공개 전, 편집국에 묻습니다.'
             : 'MBC충북  ×  옥천신문   /   충북광역버스',
@@ -550,7 +550,7 @@ function makeScene(canvas, I, B, M) {
         txt(name, 1474, 708, 48, K, 9, 'center');
       } else pulseBall(1470, 525, 263, co, amp, '존투');
       if (still) {
-        txt('「오늘의 충북」   12월 8일 방송 중에서', 103, 921, 34, GREY, 6);
+        txt('「오늘의 충북」   12월 8일 방송 원고 재녹음', 103, 921, 34, GREY, 6);
       } else caption(2);
     },
     show() {
@@ -1260,7 +1260,7 @@ if (typeof module !== 'undefined') module.exports = makeScene;
     freeze();
     openMode(isShort ? 'live' : 'short');
   };
-  media[1].src = isShort ? 'media/audio-podcast-short-v5.mp3' : 'media/audio-podcast-live-v5.mp3';
+  media[1].src = isShort ? 'media/audio-news-short-v5.mp3' : 'media/audio-news-live-v5.mp3';
   media[9].src = 'media/video-shorts-v5.mp4';
   last.width = 1920;
   last.height = 1080;
@@ -1539,7 +1539,7 @@ if (typeof module !== 'undefined') module.exports = makeScene;
     text('b', '1장 끝   “존투, 요즘 공론장 어떠니?”');
     text(
       'p',
-      '넘기면 2장에서 “같은 버스, 다른 뉴스죠!”로 시작해 아침 방송이 이어집니다. 총 ' +
+      '넘기면 2장에서 “같은 버스, 다른 뉴스죠!”로 시작해 여성 앵커가 뉴스를 읽습니다. 총 ' +
         info[1].d +
         '초입니다. “내보낼까요?”가 끝나면 3장으로 넘겨 직접 답하세요.',
     );
