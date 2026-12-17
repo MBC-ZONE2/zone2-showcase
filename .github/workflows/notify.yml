@@ -1,0 +1,31 @@
+name: 국장님 배포 알림 (Paul37)
+
+on:
+  page_build:
+  workflow_dispatch:
+    inputs:
+      to:
+        description: 받는 사람 업무실 아이디
+        default: young
+
+jobs:
+  notify:
+    if: github.event_name == 'workflow_dispatch' || github.event.build.status == 'built'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Paul37이 국장님께 DM
+        env:
+          HOOK: ${{ secrets.PAUL37_WEBHOOK }}
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.build.commit || github.sha }}
+          TO: ${{ inputs.to || 'young' }}
+        run: |
+          MSG=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA" --jq '.commit.message' | head -1)
+          WHO=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA" --jq '.author.login // .commit.author.name')
+          case "$WHO" in
+            village-boys) WHO="이영락 국장님" ;;
+            HanSeooooL) WHO="한설" ;;
+            jonghyun98) WHO="정종현" ;;
+          esac
+          TEXT=$(printf '국장님, 성과공유회 웹 발표가 새로 배포됐어요.\n\n- 바뀐 내용: %s\n- 올린 사람: %s\n- 바로 보기: https://mbc-zone2.github.io/zone2-showcase/\n\n화면이 예전 그대로면 새로고침(Cmd+Shift+R) 해 주세요.' "$MSG" "$WHO")
+          jq -n --arg ch "@$TO" --arg t "$TEXT" '{channel:$ch,text:$t}' | curl -sf -X POST -H 'Content-Type: application/json' -d @- "$HOOK"
