@@ -88,6 +88,19 @@ const Motion = (() => {
 })();
 if (typeof module !== 'undefined') module.exports = Motion;
 
+// 두 발표판과 별도 영상에서 원본 로고의 비율과 색을 유지합니다.
+function publishers(box, fit, x, y) {
+  box(x, y, 458, 88, '#fff', 12);
+  fit('mbccb', x + 24, y + 18, 202, 52);
+  box(x + 250, y + 23, 2, 42, '#dce1e8');
+  fit('okinews', x + 274, y + 10, 161, 68);
+}
+function supporters(box, fit, x, y) {
+  box(x, y, 760, 94, '#fff', 12);
+  fit('kmcc', x + 24, y + 13, 386, 68);
+  box(x + 436, y + 24, 2, 46, '#dce1e8');
+  fit('kpf', x + 464, y + 13, 269, 68);
+}
 function makeScene(canvas, I, B, M) {
   const c = canvas.getContext('2d'),
     W = 1920,
@@ -443,30 +456,17 @@ function makeScene(canvas, I, B, M) {
     return clip ? clip[1] : '';
   }
   function caption(n) {
-    if (!state.still && state.turn !== 'reply' && state.sub !== false) {
+    if (!state.still && !state.ended && state.sub !== false) {
       let text = speak(n);
       box(94, 933, 1730, 78, '#ffffff10', 16);
       txt(text, 959, 987, 40, '#f9fcff', 7, 'center', 1644);
     }
   }
-  // 대화 띠는 진행 바 위에 둔다. 재생이 끝난 뒤에만 국장님 답을 띄운다.
-  function turnStrip(slide, turn) {
-    const y = 943, h = 78;
-    const panel = (x, w, title, line, color, size = 37) => {
-      box(x, y, w, h, '#111d34', 16);
-      const label = tag(title, x + 14, y + 12, K, color, 29, 19);
-      txt(line, x + label + 40, y + 52, size, WHT, 7, 'left', w - label - 66);
-    };
-    if (turn === 'print' && slide.reply) {
-      panel(96, 824, '존투', slide.ask || B.sub[slide.num].at(-1)[1], AZ, 35);
-      panel(943, 881, '녹음 후 국장님', slide.reply, LIME, 35);
-    } else if (slide.cue) {
-      panel(96, 1110, '국장님 · 설명 끝에', slide.cue, LIME);
-    } else if (turn === 'reply') {
-      panel(96, 1180, '국장님 차례', slide.reply, LIME, 41);
-    } else if (turn === 'ask') {
-      panel(96, 1180, '존투 질문', slide.ask, AZ, 41);
-    }
+  // 공개 화면에는 녹음된 존투 질문만 표시한다.
+  function question(line) {
+    box(96, 943, 1180, 78, '#111d34', 16);
+    const label = tag('존투 질문', 110, 955, K, AZ, 29, 19);
+    txt(line, 136 + label, 995, 41, WHT, 7, 'left', 1114 - label);
   }
   function routeRail(y, x, w, p, labels) {
     box(x, y, w, 4, '#ffffff62');
@@ -486,8 +486,8 @@ function makeScene(canvas, I, B, M) {
       x = 104,
       y = 1045;
     box(x, y, w, 2, '#8d99af49');
-    box(x, y, (w * n) / 16, 3, SUN);
-    circle(x + (w * n) / 16, y + 1, 5, SUN);
+    box(x, y, (w * n) / S.length, 3, SUN);
+    circle(x + (w * n) / S.length, y + 1, 5, SUN);
   }
   const scenes = {
     open() {
@@ -503,13 +503,13 @@ function makeScene(canvas, I, B, M) {
         ]),
       );
       img('white', 98, 70, 218);
-      txt('MBC충북   ×   옥천신문', 365, 106, 30, WHT, 7);
+      publishers(box, fit, 362, 48);
       eye('2026 한국언론진흥재단 성과나눔회', 104, 306);
       rise('옥천에서 청주공항까지,', 92, 457, 92, WHT, 0.02, 1020, 8);
       rise('몇 번 갈아탈까요?', 87, 626, 137, '#ffb682', 0.16, 1075);
       routeRail(752, 105, 834, go(0.39, 1.6), ['옥천터미널', '청주국제공항']);
-      alpha(go(0.65, 0.6), () =>
-        txt('충북광역버스 도입 계획     /     2026. 12. 01 양사 보도', 105, state.turn ? 907 : 930, 29, '#e6edf7', 6),
+      if (!state.cover) alpha(go(0.65, 0.6), () =>
+        txt('충북광역버스 도입 계획     /     2026. 12. 01 양사 보도', 105, 930, 29, '#e6edf7', 6),
       );
     },
     agent() {
@@ -550,24 +550,17 @@ function makeScene(canvas, I, B, M) {
       txt(label, 149, 268, 33, co, 7);
       txt(lines[0], 97, 437, 91, WHT, 8, 'left', 1020);
       txt(lines[1], 92, 594, 117, co, 9, 'left', 1025);
-      txt(
-        pod
-          ? '2027년 7월 도입 예정   ·   12월 8일 방송 요약 (AI 재녹음)'
-          : back
-            ? '공개 전, 편집국에 묻습니다.'
-            : 'MBC충북  ×  옥천신문   /   충북광역버스',
-        103,
-        688,
-        33,
-        '#c1cde1',
-        6,
-      );
+      if (pod || back) {
+        txt(pod ? '2027년 7월 도입 예정   ·   12월 8일 방송 요약 (AI 재녹음)' : '공개 전, 편집국에 묻습니다.', 103, 688, 33, '#c1cde1', 6);
+      } else {
+        publishers(box, fit, 103, 637);
+        txt('충북광역버스', 598, 695, 33, '#c1cde1', 6);
+      }
       if (pod) {
         halo(1474, 528, 204, '#ff975c');
         phone('ep', 1473, 524, 335, 0.012 * Math.sin(t * 0.54));
-        const name = local ? '옥천신문' : 'MBC충북';
-        box(1246, 642, 456, 100, '#ffae78', 16);
-        txt(name, 1474, 708, 48, K, 9, 'center');
+        box(1284, 633, 380, 120, WHT, 16);
+        fit(local ? 'okinews' : 'mbccb', 1320, 645, 308, 96);
       } else pulseBall(1470, 525, 263, co, amp, '존투');
       if (still) {
         txt('「오늘의 충북」   12월 8일 방송 요약 (AI 재녹음)', 103, 921, 34, GREY, 6);
@@ -638,36 +631,21 @@ function makeScene(canvas, I, B, M) {
           [1, '#050c1cf0'],
         ]),
       );
-      txt('MBC충북   ×   옥천신문', 365, 106, 30, WHT, 7);
+      publishers(box, fit, 362, 48);
       eye('옥천터미널에서 청주공항까지', 103, 286);
       rise('버스 한 번,', 92, 465, 133, WHT, 0.09, 1040);
       rise('환승은 0번.', 88, 644, 153, '#ffbc87', 0.19, 1044);
       txt('2027년 7월 도입 예정인 충북광역버스 계획 기준', 105, 725, 32, WHT, 6);
-      txt('두 편집국이 함께 답하는 지역 공론장', 104, state.turn ? 810 : 880, state.turn ? 44 : 52, WHT, 8, 'left', 1040);
+      txt('두 편집국이 함께 답하는 지역 공론장', 104, 797, 44, WHT, 8, 'left', 1040);
       let z = out(0.32, 0.86);
       tr(1501, 496, 0.94 + 0.06 * z, 0, () => {
         box(-251, -251, 502, 502, WHT, 26);
         img('qr', -230, -230, 460, 460);
         txt('mbcok.com', 0, 335, 56, WHT, 9, 'center');
       });
-      // 마지막 장은 대화와 출처를 모두 보이게 한다.
-      if (state.turn) {
-        txt('개발 지원   한국언론진흥재단    /    기술 협력   여명거리 · 무피', 104, 876, 26, '#edf1fb', 6);
-        txt('AI 음성 · AI 생성 이미지    /    기사 원문·사진은 각 매체의 저작물입니다.', 1814, 876, 24, '#e3eaf6', 5, 'right');
-        return;
-      }
-      box(102, 932, 1712, 2, '#b8c5db72');
-      txt('개발 지원   한국언론진흥재단       /       기술 협력   여명거리 · 무피', 104, 991, 26, '#edf1fb', 6);
-      txt(
-        'AI 음성 · AI 생성 이미지     /     기사 원문·사진은 각 매체의 저작물입니다.',
-        1814,
-        991,
-        24,
-        '#e3eaf6',
-        5,
-        'right',
-        840,
-      );
+      supporters(box, fit, 104, 827);
+      txt('기술 협력   여명거리 · 무피', 1814, 874, 26, '#edf1fb', 6, 'right');
+      txt('AI 음성 · AI 생성 이미지    /    기사 원문·사진은 각 매체의 저작물입니다.', 1814, 914, 24, '#e3eaf6', 5, 'right', 900);
     },
     cross() {
       bg(P);
@@ -684,7 +662,9 @@ function makeScene(canvas, I, B, M) {
           p = E((w - 550) / 390);
         let off = o ? at(1, -0.34) : 0.18;
         let a = t - off;
-        txt(o ? '기초     /     옥천신문' : '광역     /     MBC충북', cx, 223, 38, ink, 7, 'center', lim);
+        txt(o ? '기초' : '광역', cx - 145, 219, 36, ink, 7, 'center');
+        box(cx - 76, 161, 256, 88, WHT, 12);
+        fit(o ? 'okinews' : 'mbccb', cx - 54, 171, 212, 68);
         rise(o ? '공항까지' : '충북을 잇는', cx, 350, 71, ink, 0.12 + o * 0.16, lim, 8, 'center');
         rise(o ? '버스 한 번' : '두 개의 노선', cx, 467, 108, ink, 0.26 + o * 0.16, lim, 9, 'center');
         const q = out(0.66 + o * 0.15, 0.85);
@@ -701,7 +681,7 @@ function makeScene(canvas, I, B, M) {
             if (o) {
               box(-ww / 2, 23, ww, 2, '#cbd0d9');
               txt('2026.12.01', -ww / 2, 79, 29, SUB, 6);
-              txt('옥천신문', ww / 2, 79, 28, K, 8, 'right');
+              fit('okinews', ww / 2 - 150, 36, 148, 60, 1);
             }
           },
         );
@@ -1052,52 +1032,10 @@ function makeScene(canvas, I, B, M) {
         txt(fmt(a.v) + '회', 1818, 915, 35, '#ff816f', 9, 'right');
       }
     },
-    rise() {
-      bg('#101011');
-      top('YouTube Studio   /   채널 분석', '직전 기간 비교    ·    28일씩    /    2026. 12. 17 확인', true);
-      const n = B.n;
-      rise('썸네일 노출수', 94, 275, 91, WHT, 0.1);
-      let p = go(at(2, -0.64), 0.9),
-        v = go(at(3, -0.92), 0.8);
-      let show = state.sel ?? (t < at(1, -0.46) ? 0 : 1);
-      if (state.sel != null) {
-        p = v = 1;
-      }
-      const z1 = '#c17afb',
-        z2 = '#50c1dc';
-      alpha(1 - v, () => {
-        txt('이전 28일과 비교', 1815, 260, 46, GREY, 7, 'right');
-      });
-      alpha(v, () => {
-        txt('+904회', 1323, 251, 44, LIME, 7, 'right');
-        txt('+38.1%', 1817, 277, 111, LIME, 9, 'right');
-      });
-      let k = show ? 'bars' : 'yt';
-      let y = 320,
-        w = 1728,
-        h = 498.6;
-      clip(96, y, w, h, () => {
-        img(k, 96, y, w);
-        if (show && state.sel == null) {
-          alpha(0.35 * (1 - p), () => box(96, y + 354, w / 2, 145, '#131313'));
-          let boxX = L(960, 96, p);
-          box(boxX, y + h - 5, 861, 5, p < 0.5 ? z1 : z2);
-        }
-      });
-      box(96, 319, w, 2, '#363636');
-      circle(115, 881, 11, z2);
-      txt('11.18 ~ 12.15', 145, 892, 32, WHT, 6);
-      txt('3,278회', 431, 897, 45, z2, 9);
-      circle(979, 881, 11, z1);
-      txt('10.21 ~ 11.17', 1007, 892, 32, WHT, 6);
-      txt('2,374회', 1295, 897, 45, z1, 9);
-      txt('Studio 원본', 1819, 892, 26, GREY, 6, 'right');
-      tap(1631, 776, at(1, 0.36), z1);
-      tap(822, 776, at(2, 0.46), z2);
-    },
     local() {
       bg('#092fbe');
-      top('시범 운영 피드백', 'MBC충북 · 옥천신문       /       서비스 개선 사례', true);
+      top('시범 운영 피드백', '서비스 개선 사례', true);
+      publishers(box, fit, 1075, 36);
       let p = state.sel ?? go(at(2, -0.81), 1);
       if (p < 1)
         alpha(1 - p, () => {
@@ -1252,7 +1190,7 @@ function makeScene(canvas, I, B, M) {
     t = Math.max(0, Math.min(u, D.d));
     ph = C(t / D.d);
     scenes[D.id]();
-    if (state.turn) turnStrip(info[j], state.turn);
+    if (info[j].ask && !state.ended) question(info[j].ask);
     if (!state.clean) floorRail(j + 1);
   }
   return (j, u, a = {}) => {
@@ -1267,8 +1205,8 @@ if (typeof module !== 'undefined') module.exports = makeScene;
   'use strict';
   if (!isLive) return;
   const edition = isShort ? '짧은판' : '기본판';
-  const totalLabel = isShort ? shortTime : liveTime;
-  document.title = 'ZONE-2 | 성과나눔회 대화형 v7 · 존투 ' + edition;
+  const totalLabel = info.length + '장';
+  document.title = 'ZONE-2 | 성과나눔회 최종 발표 · ' + edition;
   const $ = (k) => document.getElementById(k),
     st = $('stage'),
     view = $('view'),
@@ -1321,7 +1259,6 @@ if (typeof module !== 'undefined') module.exports = makeScene;
       clock: ['연속 발행', '누적 발행'],
       cross: ['MBC충북', '나란히', '옥천신문'],
       local: ['의견 반영', '군청 공고'],
-      rise: ['일별', '합계'],
       plan: ['아침', '낮', '이슈 알림', '공고 알림'],
     };
   const ex = {
@@ -1329,7 +1266,6 @@ if (typeof module !== 'undefined') module.exports = makeScene;
     format: 'cv',
     clock: 'ep',
     shorts: 'top',
-    rise: 'bars',
     archive: 'notice',
     local: 'notice',
     close: 'qr',
@@ -1379,7 +1315,7 @@ if (typeof module !== 'undefined') module.exports = makeScene;
     }
     $('blocked').hidden = true;
     m.play().catch((error) => {
-      // 재생 준비 중 노트나 일시정지로 멈춘 경우에는 음성 차단 안내가 필요 없습니다.
+      // 재생 준비 중 진행 안내나 일시정지로 멈춘 경우에는 음성 차단 안내가 필요 없습니다.
       if (error.name !== 'AbortError' && gid === gen && m === snd()) {
         $('blocked').textContent = '소리 켜고 재생';
         $('blocked').hidden = false;
@@ -1411,17 +1347,16 @@ if (typeof module !== 'undefined') module.exports = makeScene;
   function bar() {
     const n = name(),
       m = snd();
-    $('pos').textContent = String(q + 1).padStart(2, '0') + ' / 16';
+    $('pos').textContent = String(q + 1).padStart(2, '0') + ' / ' + info.length;
     $('prev').disabled = q === 0;
-    $('next').disabled = q === 15;
+    $('next').disabled = q === info.length - 1;
     $('big').hidden = !ex[n];
     $('modes').replaceChildren();
     const slide = info[q];
-    st.classList.toggle('dialogue', !!(m || slide.cue));
-    $('speaker').textContent = !m ? '국장님 설명' : handed
-      ? '국장님 차례 · ' + slide.reply
-      : slide.ask ? '존투 질문 · ' + slide.ask : '녹음 재생 · ' + slide.audio + '초 뒤 국장님 차례';
-    $('count').textContent = m ? '' : q === 0 ? '존투 ' + edition + ' · ' + totalLabel : '국장님 설명';
+    st.classList.toggle('dialogue', !!m);
+    $('speaker').textContent = !m ? slide.title : handed ? '재생 완료'
+      : slide.ask ? '존투 질문 · ' + slide.ask : '자동 재생 · ' + slide.audio + '초';
+    $('count').textContent = m ? '' : q === 0 ? edition + ' · ' + totalLabel : '';
     if (m && !handed) {
       button('일시정지', toggle).id = 'hold';
       button('다시 듣기', () => play(true));
@@ -1429,12 +1364,12 @@ if (typeof module !== 'undefined') module.exports = makeScene;
         sub = !sub;
         bar();
       });
-      button('바로 답하기', handOver);
+      button('재생 끝내기', handOver);
       return;
     }
     if (m) {
       button('다시 듣기', () => play(true));
-      $('count').textContent = '국장님 차례';
+      $('count').textContent = '재생 완료';
     }
     if (flip[n])
       flip[n].forEach((label, i) =>
@@ -1512,8 +1447,7 @@ if (typeof module !== 'undefined') module.exports = makeScene;
       const cc = mm(m.currentTime) + ' / ' + mm(slide.audio);
       if ($('count').textContent !== cc) $('count').textContent = cc;
     }
-    const turn = handed ? 'reply' : slide.ask ? 'ask' : slide.cue ? 'cue' : '';
-    draw(q, t, { ...opts, sub, turn });
+    draw(q, t, { ...opts, sub, ended: handed });
     if (!reduce && q > 0 && u < 0.38) {
       let k = Motion.ease(u / 0.38);
       const w = Math.floor((1 - k) * 1920);
@@ -1526,7 +1460,7 @@ if (typeof module !== 'undefined') module.exports = makeScene;
   }
   function tick(n) {
     if (!dlg.open && n - lastAt > 31) {
-      // 노트나 비활성 탭에서 돌아왔을 때도 마지막 전환 프레임을 그린다.
+      // 진행 안내나 비활성 탭에서 돌아왔을 때도 마지막 전환 프레임을 그린다.
       if ((snd() && !handed) || lastAt < start + 2750 || drag) paint(n);
       lastAt = n;
     }
@@ -1573,8 +1507,7 @@ if (typeof module !== 'undefined') module.exports = makeScene;
       b.innerHTML = '<b>' + String(i + 1).padStart(2, '0') + '</b>';
       b.append(a.title);
       let sm = document.createElement('small');
-      sm.textContent =
-        a.audio ? '녹음 ' + a.audio + '초 → 국장님 ' + (a.d - a.audio) + '초' : '국장님 ' + a.d + '초';
+      sm.textContent = a.audio ? (a.id === 'show' ? '영상 ' : '음성 ') + a.audio + '초' : '';
       b.append(sm);
       b.onclick = () => go(i);
       if (media[i]) b.className = 'hot';
@@ -1584,34 +1517,20 @@ if (typeof module !== 'undefined') module.exports = makeScene;
     body.append(g);
   }
   function note() {
-    let a = info[q];
+    const a = info[q];
     open(a.num + '장   /   ' + a.title);
-    text('b', mm(a.start) + ' ~ ' + mm(a.start + a.d) + '    ·    ' + a.who);
-    if (a.ask) text('p', '존투   “' + a.ask + '”');
-    if (a.audio) {
-      text('p', '녹음 종료 · 이 장 ' + mm(a.audio) + ' / 발표 ' + mm(a.start + a.audio) + '부터 국장님', 'muted');
-      text('p', '국장님 차례   “' + a.reply + '”', 'cue');
-      text('p', a.ask ? a.say.slice(a.reply.length).trim() : '답하신 뒤 다음 장으로 넘기세요.');
-      if (!a.ask) text('p', '녹음 내용   /   ' + a.say, 'muted');
-    } else text('p', a.say);
-    if (a.cue) text('p', '설명 끝에   “' + a.cue + '”   →   한 장 넘기기', 'cue');
-    else if (a.num === 16) text('p', '이 장에서 인사하고 마칩니다.', 'muted');
-    else if (a.ask || info[q + 1]?.ask)
-      text('p', '설명을 마친 뒤 한 장 넘기세요.' + (info[q + 1]?.ask ? ' 다음 장은 존투가 먼저 묻습니다.' : ''), 'muted');
+    if (a.audio) text('p', (a.ask ? '존투 질문' : a.id === 'show' ? '영상' : '음성') + ' 자동 재생 · ' + a.audio + '초');
+    text('p', a.num === info.length ? '마지막 장입니다.' : '오른쪽 화살표나 스페이스를 누르면 다음 장으로 넘어갑니다.', 'muted');
   }
   function help() {
-    open('대화형 진행 · 존투 ' + edition + ' / ' + totalLabel);
-    text('b', '녹음이 끝나고 연두색 ‘국장님 차례’가 뜨면 표시된 첫마디로 답하세요.');
-    text('p', '첫 장은 국장님이 시작합니다. 1·9장에서는 설명을 마친 뒤 하단 질문을 읽고 한 장 넘기세요. 5·8·13·16장은 존투가 먼저 묻습니다. 시간은 권장값입니다. 녹음은 마이크를 듣지 않으며, 직접 넘기기 전까지 다음 장으로 넘어가지 않습니다.');
-    for (const a of info.filter(s => s.audio)) {
-      text('b', a.num + '장   “' + (a.ask || base.sub[a.num].at(-1)[1]) + '”');
-      text('p', '이 장 ' + a.audio + '초 후   “' + a.reply + '”  ·  ' + (a.num === 16 ? '마무리' : a.ask ? '이어서 설명' : '답하고 한 장 넘김'));
-    }
-    text('p', '나머지 장은 바로 설명하세요. ‘바로 답하기’는 녹음만 멈춥니다. 장을 떠나면 소리가 멈추고, 다시 들어가면 처음부터 재생됩니다.\n← →  이전·다음    /    스페이스  다음 장    /    F  전체 화면    /    M  목차    /    N  공개 화면에 대본 표시\nP  일시정지·계속    /    R  다시 듣기    /    C  뉴스·쇼츠 자막    /    Esc  창 닫기', 'muted');
+    open('발표 방법 · ' + edition + ' / ' + totalLabel);
+    text('b', '모든 장은 직접 넘깁니다. 녹음이 끝나도 화면은 그대로 유지됩니다.');
+    text('p', '2장 음성 ' + info[1].audio + '초 · 10장 영상 ' + info[9].audio + '초\n5·8·12·15장에서는 존투의 질문이 3초 동안 재생됩니다.');
+    text('p', '‘재생 끝내기’는 녹음만 멈춥니다. 장을 떠나면 소리가 멈추고 다시 들어가면 처음부터 재생됩니다.\n← →  이전·다음    /    스페이스  다음 장    /    F  전체 화면    /    M  목차    /    N  진행 안내\nP  일시정지·계속    /    R  다시 듣기    /    C  뉴스·쇼츠 자막    /    Esc  창 닫기', 'muted');
   }
   function zoom() {
     const n = name();
-    let k = n === 'format' ? ['cv', 'short', 'ep'][opts.sel] : n === 'rise' ? (opts.sel ? 'bars' : 'yt') : ex[n];
+    let k = n === 'format' ? ['cv', 'short', 'ep'][opts.sel] : ex[n];
     if (!k) return;
     open(info[q].title + '   /   원본');
     let i = new Image();
@@ -1662,7 +1581,7 @@ if (typeof module !== 'undefined') module.exports = makeScene;
       ArrowUp: () => go(q - 1),
       PageUp: () => go(q - 1),
       Home: () => go(0),
-      End: () => go(15),
+      End: () => go(info.length - 1),
       KeyN: note,
       KeyF: full,
       KeyM: toc,
@@ -1718,10 +1637,6 @@ if (typeof module !== 'undefined') module.exports = makeScene;
     if (name() === 'shorts' && x > 0.052 && x < 0.95 && y > 0.72 && y < 0.82) {
       opts.index = Math.floor(((x - 0.052) / 0.898) * 43);
       paint(performance.now());
-      return;
-    }
-    if (name() === 'rise' && x > 0.1 && x < 0.9 && y > 0.29 && y < 0.76) {
-      zoom();
       return;
     }
     go(q + (x < 0.18 ? -1 : 1));
