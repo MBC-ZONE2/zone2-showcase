@@ -97,17 +97,19 @@ function publishers(fit, x, cy) {
   fit('mbccb', x, cy - 22, 210, 44);
   fit('okinewsWhite', x + 249, cy - 42, 182, 74);
 }
-function supporters(fit, x, cy) {
-  fit('kmcc', x, cy - 34, 404, 68);
-  fit('kpf', x + 462, cy - 46, 297, 62);
+// 오른쪽 끝 96px 여백. 상영본은 자막 위에, 선택 화면은 버튼 옆에 정렬한다.
+function supporters(fit, cy = 946) {
+  fit('kmcc', 1065, cy - 34, 404, 68);
+  fit('kpf', 1527, cy - 46, 297, 62);
 }
-function coverMarks(box, grad, img, fit) {
-  // 산과 하늘 위에서도 흰 글자가 보이도록 사진 상단만 부드럽게 어둡게 한다.
-  box(0, 0, 1920, 268, grad(0, 0, 0, 268, [[0, '#030a18af'], [0.41, '#030a1887'], [1, '#030a1800']]));
+function coverMarks(box, grad, img, fit, cy) {
+  box(0, 688, 1920, 392, grad(0, 688, 0, 1080, [
+    [0, '#030a1800'], [0.6, '#030a189b'], [1, '#030a18b0'],
+  ]));
   zoneMark(img);
   box(400, 62, 2, 38, '#ffffff64');
   publishers(fit, 437, 81);
-  supporters(fit, 1065, 81);
+  supporters(fit, cy);
 }
 function makeScene(canvas, I, B, M) {
   const c = canvas.getContext('2d'),
@@ -324,13 +326,9 @@ function makeScene(canvas, I, B, M) {
         ]),
       );
     }
-    if (k === 'bus') {
-      coverMarks(box, grad, img, fit);
-      tag('AI 생성 이미지', 1624, 892, WHT, '#070c18b8', 23, 22);
-    } else {
-      zoneMark(img);
-      tag('AI 생성 이미지', 1624, 57, WHT, '#070c18b8', 23, 22);
-    }
+    if (k === 'bus') coverMarks(box, grad, img, fit, state.cover ? 974 : undefined);
+    else zoneMark(img);
+    tag('AI 생성 이미지', 1624, 57, WHT, '#070c18b8', 23, 22);
   }
   function eye(s, x = 103, y = 285, z = WHT) {
     box(x, y - 29, 11, 29, SUN, 5);
@@ -489,9 +487,10 @@ function makeScene(canvas, I, B, M) {
   }
   // 공개 화면에는 녹음된 존투 질문만 표시한다.
   function question(line) {
-    box(96, 943, 1180, 78, '#111d34', 16);
+    const width = D.id === 'close' ? 862 : 1180;
+    box(96, 943, width, 78, '#111d34', 16);
     const label = tag('존투 질문', 110, 955, K, AZ, 29, 19);
-    txt(line, 136 + label, 995, 41, WHT, 7, 'left', 1114 - label);
+    txt(line, 136 + label, 995, 41, WHT, 7, 'left', width - 66 - label);
   }
   function routeRail(y, x, w, p, labels) {
     box(x, y, w, 4, '#ffffff62');
@@ -659,9 +658,9 @@ function makeScene(canvas, I, B, M) {
         img('qr', -230, -230, 460, 460);
         txt('mbcok.com', 0, 335, 56, WHT, 9, 'center');
       });
-      supporters(fit, 104, 881);
-      txt('기술 협력   여명거리 · 무피', 1814, 874, 26, '#edf1fb', 6, 'right');
-      txt('AI 음성 · AI 생성 이미지    /    기사 원문·사진은 각 매체의 저작물입니다.', 1814, 914, 24, '#e3eaf6', 5, 'right', 900);
+      txt('기술 협력   여명거리 · 무피', 104, 865, 26, '#edf1fb', 6);
+      txt('AI 음성 · AI 생성 이미지    /    기사 원문·사진은 각 매체의 저작물입니다.', 104, 905, 24, '#e3eaf6', 5, 'left', 900);
+      supporters(fit);
     },
     cross() {
       bg(P);

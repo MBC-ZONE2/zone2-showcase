@@ -501,13 +501,9 @@
           [1, '#060c166e'],
         ]),
       );
-      if (k === 'land') {
-        coverMarks(box, grad, img, fit);
-        tag('AI 생성 이미지', 1624, 816, WHT, '#070c18b8', 23, 22);
-      } else {
-        zoneMark(img);
-        tag('AI 생성 이미지', 1624, 57, WHT, '#070c18b8', 23, 22);
-      }
+      if (k === 'land') coverMarks(box, grad, img, fit, 886);
+      else zoneMark(img);
+      tag('AI 생성 이미지', 1624, 57, WHT, '#070c18b8', 23, 22);
     }
     function eye(s, x = 103, y = 285, z = WHT) {
       box(x, y - 29, 11, 29, SUN, 5);
@@ -1230,17 +1226,17 @@
         top('2026 디지털 미디어 서비스 개발 지원사업', '성과나눔회   /   2026. 12. 22', true);
         rise('매일 다시 찾는 지역 뉴스로.', 97, 303, 78, WHT, 0.18, 1085);
         alpha(v, () => tr(100, 491, 1.95, 0, () => publishers(fit, 0, 0)));
-        supporters(fit, 100, 703);
+        supporters(fit, 886);
         txt('기술 협력    여명거리 · 무피', 104, 829, 28, GREY, 6);
         let q = sp(t - 1.58, 1.15, 0.28);
-        tr(1507, 524, 0.84 + 0.16 * q, 0, () => {
+        tr(1507, 466, 0.84 + 0.16 * q, 0, () => {
           alpha(q, () => {
             box(-252, -251, 504, 502, WHT, 29);
             img('qr', -226, -226, 452, 452);
             txt('mbcok.com', 0, 330, 57, AZ, 9, 'center');
           });
         });
-        box(98, 900, 1720, 2, '#ffffff35');
+        box(98, 934, 1720, 2, '#ffffff35');
         alpha(go(9.54, 0.55), () => {
           txt('기사 원문과 사진은 각 매체의 저작물입니다.', 99, 981, 26, GREY, 5);
           txt('AI 음성  ·  ElevenLabs     /     AI 생성 이미지 사용', 1820, 981, 25, GREY, 5, 'right');
