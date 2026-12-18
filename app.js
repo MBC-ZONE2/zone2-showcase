@@ -88,18 +88,17 @@ const Motion = (() => {
 })();
 if (typeof module !== 'undefined') module.exports = Motion;
 
-// 두 발표판과 별도 영상에서 원본 로고의 비율과 색을 유지합니다.
-function publishers(box, fit, x, y) {
-  box(x, y, 458, 88, '#fff', 12);
-  fit('mbccb', x + 24, y + 18, 202, 52);
-  box(x + 250, y + 23, 2, 42, '#dce1e8');
-  fit('okinews', x + 274, y + 10, 161, 68);
+// 1920 × 1080 무대의 공통 로고 위치. 사진·도형 위에도 배경판 없이 얹는다.
+function zoneMark(img, dark = true) {
+  img(dark ? 'white' : 'zone', 96, 54, 272);
 }
-function supporters(box, fit, x, y) {
-  box(x, y, 760, 94, '#fff', 12);
-  fit('kmcc', x + 24, y + 13, 386, 68);
-  box(x + 436, y + 24, 2, 46, '#dce1e8');
-  fit('kpf', x + 464, y + 13, 269, 68);
+function publishers(fit, x, cy) {
+  fit('mbccb', x, cy - 22, 210, 44);
+  fit('okinewsWhite', x + 249, cy - 42, 182, 74);
+}
+function supporters(fit, x, cy) {
+  fit('kmcc', x, cy - 34, 404, 68);
+  fit('kpf', x + 462, cy - 46, 297, 62);
 }
 function makeScene(canvas, I, B, M) {
   const c = canvas.getContext('2d'),
@@ -270,9 +269,9 @@ function makeScene(canvas, I, B, M) {
   }
   function top(name, sub, dark = false) {
     const ink = dark ? WHT : K;
-    img(dark ? 'white' : 'zone', 96, 62, 185);
-    box(312, 63, 2, 35, dark ? '#ffffff64' : '#b2b6bd');
-    txt(name, 346, 92, 28, ink, 7);
+    zoneMark(img, dark);
+    box(400, 62, 2, 38, dark ? '#ffffff64' : '#b2b6bd');
+    txt(name, 434, 92, 28, ink, 7);
     txt(sub, 1821, 92, 27, dark ? '#e4eaf5' : SUB, 6, 'right', 880);
     box(96, 132, 1728, 2, dark ? '#ffffff3a' : '#12294530');
   }
@@ -304,8 +303,20 @@ function makeScene(canvas, I, B, M) {
         [1, '#060c166e'],
       ]),
     );
-    img('white', 98, 70, 218);
-    tag('AI 생성 이미지', 1624, 64, WHT, '#070c18b8', 23, 22);
+    if (k === 'bus') {
+      box(
+        0,
+        0,
+        1280,
+        1080,
+        grad(0, 0, 1280, 0, [
+          [0, '#060c18a0'],
+          [1, '#060c1800'],
+        ]),
+      );
+    }
+    zoneMark(img);
+    tag('AI 생성 이미지', 1624, 57, WHT, '#070c18b8', 23, 22);
   }
   function eye(s, x = 103, y = 285, z = WHT) {
     box(x, y - 29, 11, 29, SUN, 5);
@@ -492,18 +503,8 @@ function makeScene(canvas, I, B, M) {
   const scenes = {
     open() {
       widephoto('bus', 1.074, 0.76);
-      box(
-        0,
-        0,
-        1280,
-        1080,
-        grad(0, 0, 1280, 0, [
-          [0, '#060c18a0'],
-          [1, '#060c1800'],
-        ]),
-      );
-      img('white', 98, 70, 218);
-      publishers(box, fit, 362, 48);
+      box(400, 62, 2, 38, '#ffffff64');
+      publishers(fit, 437, 81);
       eye('2026 한국언론진흥재단 성과나눔회', 104, 306);
       rise('옥천에서 청주공항까지,', 92, 457, 92, WHT, 0.02, 1020, 8);
       rise('몇 번 갈아탈까요?', 87, 626, 137, '#ffb682', 0.16, 1075);
@@ -550,17 +551,18 @@ function makeScene(canvas, I, B, M) {
       txt(label, 149, 268, 33, co, 7);
       txt(lines[0], 97, 437, 91, WHT, 8, 'left', 1020);
       txt(lines[1], 92, 594, 117, co, 9, 'left', 1025);
-      if (pod || back) {
-        txt(pod ? '2027년 7월 도입 예정   ·   12월 8일 방송 요약 (AI 재녹음)' : '공개 전, 편집국에 묻습니다.', 103, 688, 33, '#c1cde1', 6);
+      if (pod) {
+        fit(local ? 'okinewsWhite' : 'mbccb', 103, local ? 633 : 639, 220, 88);
+        txt('2027년 7월 도입 예정   ·   12월 8일 방송 요약 (AI 재녹음)', 363, 694, 30, '#c1cde1', 6, 'left', 812);
+      } else if (back) {
+        txt('공개 전, 편집국에 묻습니다.', 103, 688, 33, '#c1cde1', 6);
       } else {
-        publishers(box, fit, 103, 637);
-        txt('충북광역버스', 598, 695, 33, '#c1cde1', 6);
+        publishers(fit, 103, 682);
+        txt('충북광역버스', 586, 695, 33, '#c1cde1', 6);
       }
       if (pod) {
         halo(1474, 528, 204, '#ff975c');
         phone('ep', 1473, 524, 335, 0.012 * Math.sin(t * 0.54));
-        box(1284, 633, 380, 120, WHT, 16);
-        fit(local ? 'okinews' : 'mbccb', 1320, 645, 308, 96);
       } else pulseBall(1470, 525, 263, co, amp, '존투');
       if (still) {
         txt('「오늘의 충북」   12월 8일 방송 요약 (AI 재녹음)', 103, 921, 34, GREY, 6);
@@ -573,9 +575,10 @@ function makeScene(canvas, I, B, M) {
         done = !still && t >= cues.at(-1)[0],
         on = !still && !done && t >= cues[1][0],
         col = on ? '#ffab73' : LIME;
-      img('white', 98, 72, 191);
-      txt('오늘의 존투    /    2026. 12. 06', 326, 102, 29, WHT, 7);
-      box(100, 145, 1010, 2, '#ffffff3b');
+      zoneMark(img);
+      box(400, 62, 2, 38, '#ffffff64');
+      txt('오늘의 존투    /    2026. 12. 06', 434, 92, 28, WHT, 7);
+      box(96, 132, 1014, 2, '#ffffff3b');
       let watt = voiceLine(10, 103, 798, 880, col, still);
       let field = on
         ? '오늘의 존투    /    쇼츠 원음'
@@ -631,7 +634,8 @@ function makeScene(canvas, I, B, M) {
           [1, '#050c1cf0'],
         ]),
       );
-      publishers(box, fit, 362, 48);
+      box(400, 62, 2, 38, '#ffffff64');
+      publishers(fit, 437, 81);
       eye('옥천터미널에서 청주공항까지', 103, 286);
       rise('버스 한 번,', 92, 465, 133, WHT, 0.09, 1040);
       rise('환승은 0번.', 88, 644, 153, '#ffbc87', 0.19, 1044);
@@ -643,7 +647,7 @@ function makeScene(canvas, I, B, M) {
         img('qr', -230, -230, 460, 460);
         txt('mbcok.com', 0, 335, 56, WHT, 9, 'center');
       });
-      supporters(box, fit, 104, 827);
+      supporters(fit, 104, 881);
       txt('기술 협력   여명거리 · 무피', 1814, 874, 26, '#edf1fb', 6, 'right');
       txt('AI 음성 · AI 생성 이미지    /    기사 원문·사진은 각 매체의 저작물입니다.', 1814, 914, 24, '#e3eaf6', 5, 'right', 900);
     },
@@ -663,8 +667,7 @@ function makeScene(canvas, I, B, M) {
         let off = o ? at(1, -0.34) : 0.18;
         let a = t - off;
         txt(o ? '기초' : '광역', cx - 145, 219, 36, ink, 7, 'center');
-        box(cx - 76, 161, 256, 88, WHT, 12);
-        fit(o ? 'okinews' : 'mbccb', cx - 54, 171, 212, 68);
+        fit(o ? 'okinews' : 'mbccb', cx - 67, o ? 161 : 166, 221, 78);
         rise(o ? '공항까지' : '충북을 잇는', cx, 350, 71, ink, 0.12 + o * 0.16, lim, 8, 'center');
         rise(o ? '버스 한 번' : '두 개의 노선', cx, 467, 108, ink, 0.26 + o * 0.16, lim, 9, 'center');
         const q = out(0.66 + o * 0.15, 0.85);
@@ -691,8 +694,8 @@ function makeScene(canvas, I, B, M) {
       box(x - 2, 0, 4, H, P);
       circle(x, 498, 53, P);
       arrows(x, 498, K);
-      img('white', 94, 69, 190);
-      txt('크로스뷰   /   12.03 공개', 1820, 100, 30, K, 7, 'right');
+      zoneMark(img);
+      txt('크로스뷰   /   12.03 공개', 1820, 92, 30, K, 7, 'right');
       txt('MBC충북 보도 요약', x / 2, 892, 26, WHT, 6, 'center');
       txt('옥천신문 보도 요약', x + (W - x) / 2, 892, 26, K, 6, 'center');
       tap(x, 498, at(1, -0.38));
@@ -1035,7 +1038,7 @@ function makeScene(canvas, I, B, M) {
     local() {
       bg('#092fbe');
       top('시범 운영 피드백', '서비스 개선 사례', true);
-      publishers(box, fit, 1075, 36);
+      publishers(fit, 1100, 81);
       let p = state.sel ?? go(at(2, -0.81), 1);
       if (p < 1)
         alpha(1 - p, () => {

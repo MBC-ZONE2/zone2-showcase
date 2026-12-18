@@ -1477,10 +1477,11 @@ const base = {
 };
 
 const sources = {
-  "mbccb": "media/logo-mbccb.png",
-  "okinews": "media/logo-okinews.png",
-  "kmcc": "media/logo-kmcc.png",
-  "kpf": "media/logo-kpf.png",
+  "mbccb": "media/logo-mbccb-white.png",
+  "okinews": "media/logo-okinews-ink.png",
+  "okinewsWhite": "media/logo-okinews-white.png",
+  "kmcc": "media/logo-kmcc-white.png",
+  "kpf": "media/logo-kpf-white.png",
   "front": "media/img-front.jpg",
   "land": "media/img-land.jpg",
   "bus": "media/img-bus.jpg",
@@ -1490,8 +1491,8 @@ const sources = {
   "wide": "media/img-wide.jpg",
   "near": "media/img-near.jpg",
   "pair": "media/img-pair.jpg",
-  "zone": "media/img-zone.png",
-  "white": "media/img-white.png",
+  "zone": "media/logo-zone2-ink.png",
+  "white": "media/logo-zone2-white.png",
   "qr": "media/img-qr.png",
   "heat": "media/img-heat.jpg",
   "desk": "media/img-desk.jpg",
