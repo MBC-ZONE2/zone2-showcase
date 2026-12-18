@@ -296,3 +296,18 @@ nav {
 nav button {
   padding: 0.57em 0.72em;
 }
+
+/* 진행 막대와 발언 신호가 조작 버튼에 가리지 않게 한다. */
+.dialogue nav {
+  background: #060c1d;
+  padding: 0.3cqw 1.5cqw;
+  font-size: 1.16cqw;
+}
+.dialogue nav button { padding: 0.36em 0.68em; }
+#speaker {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}

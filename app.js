@@ -443,10 +443,29 @@ function makeScene(canvas, I, B, M) {
     return clip ? clip[1] : '';
   }
   function caption(n) {
-    if (!state.still && state.sub !== false) {
+    if (!state.still && state.turn !== 'reply' && state.sub !== false) {
       let text = speak(n);
       box(94, 933, 1730, 78, '#ffffff10', 16);
       txt(text, 959, 987, 40, '#f9fcff', 7, 'center', 1644);
+    }
+  }
+  // 대화 띠는 진행 바 위에 둔다. 재생이 끝난 뒤에만 국장님 답을 띄운다.
+  function turnStrip(slide, turn) {
+    const y = 943, h = 78;
+    const panel = (x, w, title, line, color, size = 37) => {
+      box(x, y, w, h, '#111d34', 16);
+      const label = tag(title, x + 14, y + 12, K, color, 29, 19);
+      txt(line, x + label + 40, y + 52, size, WHT, 7, 'left', w - label - 66);
+    };
+    if (turn === 'print' && slide.reply) {
+      panel(96, 824, '존투', slide.ask || B.sub[slide.num].at(-1)[1], AZ, 35);
+      panel(943, 881, '녹음 후 국장님', slide.reply, LIME, 35);
+    } else if (slide.cue) {
+      panel(96, 1110, '국장님 · 설명 끝에', slide.cue, LIME);
+    } else if (turn === 'reply') {
+      panel(96, 1180, '국장님 차례', slide.reply, LIME, 41);
+    } else if (turn === 'ask') {
+      panel(96, 1180, '존투 질문', slide.ask, AZ, 41);
     }
   }
   function routeRail(y, x, w, p, labels) {
@@ -490,7 +509,7 @@ function makeScene(canvas, I, B, M) {
       rise('몇 번 갈아탈까요?', 87, 626, 137, '#ffb682', 0.16, 1075);
       routeRail(752, 105, 834, go(0.39, 1.6), ['옥천터미널', '청주국제공항']);
       alpha(go(0.65, 0.6), () =>
-        txt('충북광역버스 도입 계획     /     2026. 12. 01 양사 보도', 105, 930, 29, '#e6edf7', 6),
+        txt('충북광역버스 도입 계획     /     2026. 12. 01 양사 보도', 105, state.turn ? 907 : 930, 29, '#e6edf7', 6),
       );
     },
     agent() {
@@ -623,13 +642,19 @@ function makeScene(canvas, I, B, M) {
       rise('버스 한 번,', 92, 465, 133, WHT, 0.09, 1040);
       rise('환승은 0번.', 88, 644, 153, '#ffbc87', 0.19, 1044);
       txt('2027년 7월 도입 예정인 충북광역버스 계획 기준', 105, 725, 32, WHT, 6);
-      txt('두 편집국이 함께 답하는 지역 공론장', 104, 880, 52, WHT, 8, 'left', 1040);
+      txt('두 편집국이 함께 답하는 지역 공론장', 104, state.turn ? 810 : 880, state.turn ? 44 : 52, WHT, 8, 'left', 1040);
       let z = out(0.32, 0.86);
       tr(1501, 496, 0.94 + 0.06 * z, 0, () => {
         box(-251, -251, 502, 502, WHT, 26);
         img('qr', -230, -230, 460, 460);
         txt('mbcok.com', 0, 335, 56, WHT, 9, 'center');
       });
+      // 마지막 장은 대화와 출처를 모두 보이게 한다.
+      if (state.turn) {
+        txt('개발 지원   한국언론진흥재단    /    기술 협력   여명거리 · 무피', 104, 876, 26, '#edf1fb', 6);
+        txt('AI 음성 · AI 생성 이미지    /    기사 원문·사진은 각 매체의 저작물입니다.', 1814, 876, 24, '#e3eaf6', 5, 'right');
+        return;
+      }
       box(102, 932, 1712, 2, '#b8c5db72');
       txt('개발 지원   한국언론진흥재단       /       기술 협력   여명거리 · 무피', 104, 991, 26, '#edf1fb', 6);
       txt(
@@ -1226,6 +1251,7 @@ function makeScene(canvas, I, B, M) {
     t = Math.max(0, Math.min(u, D.d));
     ph = C(t / D.d);
     scenes[D.id]();
+    if (state.turn) turnStrip(info[j], state.turn);
     if (!state.clean) floorRail(j + 1);
   }
   return (j, u, a = {}) => {
@@ -1241,7 +1267,7 @@ if (typeof module !== 'undefined') module.exports = makeScene;
   if (!isLive) return;
   const edition = isShort ? '짧은판' : '기본판';
   const totalLabel = isShort ? shortTime : liveTime;
-  document.title = 'ZONE-2 | 성과나눔회 현장 발표 v5 · 존투 ' + edition;
+  document.title = 'ZONE-2 | 성과나눔회 대화형 v6 · 존투 ' + edition;
   const $ = (k) => document.getElementById(k),
     st = $('stage'),
     view = $('view'),
@@ -1262,6 +1288,12 @@ if (typeof module !== 'undefined') module.exports = makeScene;
   };
   media[1].src = isShort ? 'media/audio-news-short-v5.mp3' : 'media/audio-news-live-v5.mp3';
   media[9].src = 'media/video-shorts-v5.mp4';
+  for (const [i, slide] of info.entries()) {
+    if (slide.ask) media[i] = new Audio(slide.src);
+    if (media[i]) media[i].onended = () => {
+      if (q === i && media[i].ended) handOver();
+    };
+  }
   last.width = 1920;
   last.height = 1080;
   const mm = (s) =>
@@ -1276,6 +1308,7 @@ if (typeof module !== 'undefined') module.exports = makeScene;
     drag,
     was = false,
     lastAt = 0,
+    handed = false,
     sub = true;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const name = () => info[q].id,
@@ -1324,16 +1357,30 @@ if (typeof module !== 'undefined') module.exports = makeScene;
     $('blocked').hidden = true;
     $('hint').hidden = true;
   }
+  // 녹음이 끝나거나 발표자가 직접 받으면 다음 조작까지 같은 장에 머문다.
+  function handOver() {
+    gen++;
+    snd().pause();
+    handed = true;
+    $('blocked').hidden = true;
+    $('hint').hidden = true;
+    bar();
+    paint(performance.now());
+  }
   function play(reset = false) {
     let m = snd();
     if (!m) return;
     const gid = ++gen;
-    if (reset || m.ended) m.currentTime = 0;
+    if (reset || m.ended || handed) m.currentTime = 0;
+    if (handed) {
+      handed = false;
+      bar();
+    }
     $('blocked').hidden = true;
     m.play().catch((error) => {
       // 재생 준비 중 노트나 일시정지로 멈춘 경우에는 음성 차단 안내가 필요 없습니다.
       if (error.name !== 'AbortError' && gid === gen && m === snd()) {
-        $('blocked').textContent = '소리 켜고 답변 시작';
+        $('blocked').textContent = '소리 켜고 재생';
         $('blocked').hidden = false;
         wake();
       }
@@ -1368,17 +1415,25 @@ if (typeof module !== 'undefined') module.exports = makeScene;
     $('next').disabled = q === 15;
     $('big').hidden = !ex[n];
     $('modes').replaceChildren();
-    $('count').textContent = '';
-    if (q === 0) $('count').textContent = '존투 ' + edition + ' · ' + totalLabel;
-    if (m) {
+    const slide = info[q];
+    st.classList.toggle('dialogue', !!(m || slide.cue));
+    $('speaker').textContent = !m ? '국장님 설명' : handed
+      ? '국장님 차례 · ' + slide.reply
+      : slide.ask ? '존투 질문 · ' + slide.ask : '녹음 재생 · ' + slide.audio + '초 뒤 국장님 차례';
+    $('count').textContent = m ? '' : q === 0 ? '존투 ' + edition + ' · ' + totalLabel : '국장님 설명';
+    if (m && !handed) {
       button('일시정지', toggle).id = 'hold';
-      button('처음부터 듣기', () => play(true));
-      button(sub ? '자막 끄기' : '자막 켜기', () => {
+      button('다시 듣기', () => play(true));
+      if (!slide.ask) button(sub ? '자막 끄기' : '자막 켜기', () => {
         sub = !sub;
         bar();
       });
-      button('응답 중단', () => go(q + 1));
+      button('바로 답하기', handOver);
       return;
+    }
+    if (m) {
+      button('다시 듣기', () => play(true));
+      $('count').textContent = '국장님 차례';
     }
     if (flip[n])
       flip[n].forEach((label, i) =>
@@ -1424,6 +1479,7 @@ if (typeof module !== 'undefined') module.exports = makeScene;
     if (dlg.open) dlg.close();
     freeze();
     q = i;
+    handed = false;
     start = performance.now();
     opts = { sel: base.S[q].sel };
     if (name() === 'cross') {
@@ -1445,15 +1501,18 @@ if (typeof module !== 'undefined') module.exports = makeScene;
     let u = (now - start) / 1000,
       m = snd(),
       b = base.S[q],
-      t = m ? m.currentTime : Math.min(b.d - 0.09, u * (b.d / 2.36) + 0.14);
-    if (!m && reduce) t = b.d - 0.09;
-    if (m) {
+      slide = info[q],
+      timed = m && !slide.ask,
+      t = timed ? (handed ? slide.audio : m.currentTime) : Math.min(b.d - 0.09, u * (b.d / 2.36) + 0.14);
+    if (!timed && (reduce || handed)) t = b.d - 0.09;
+    if (m && !handed) {
       const l = m.ended ? '다시 듣기' : m.paused ? '계속 듣기' : '일시정지';
       if ($('hold').textContent !== l) $('hold').textContent = l;
-      const cc = mm(t) + ' / ' + mm(info[q].d - (q === 9 ? 1 : 0));
+      const cc = mm(m.currentTime) + ' / ' + mm(slide.audio);
       if ($('count').textContent !== cc) $('count').textContent = cc;
     }
-    draw(q, t, { ...opts, sub });
+    const turn = handed ? 'reply' : slide.ask ? 'ask' : slide.cue ? 'cue' : '';
+    draw(q, t, { ...opts, sub, turn });
     if (!reduce && q > 0 && u < 0.38) {
       let k = Motion.ease(u / 0.38);
       const w = Math.floor((1 - k) * 1920);
@@ -1467,7 +1526,7 @@ if (typeof module !== 'undefined') module.exports = makeScene;
   function tick(n) {
     if (!dlg.open && n - lastAt > 31) {
       // 노트나 비활성 탭에서 돌아왔을 때도 마지막 전환 프레임을 그린다.
-      if (snd() || lastAt < start + 2750 || drag) paint(n);
+      if ((snd() && !handed) || lastAt < start + 2750 || drag) paint(n);
       lastAt = n;
     }
     requestAnimationFrame(tick);
@@ -1514,7 +1573,7 @@ if (typeof module !== 'undefined') module.exports = makeScene;
       b.append(a.title);
       let sm = document.createElement('small');
       sm.textContent =
-        i === 9 ? '쇼츠 포함 ' + (a.d - 1) + '초 + 응답 1초' : (media[i] ? '음성 · ' : '') + a.d + '초';
+        a.audio ? '녹음 ' + a.audio + '초 → 국장님 ' + (a.d - a.audio) + '초' : '국장님 ' + a.d + '초';
       b.append(sm);
       b.onclick = () => go(i);
       if (media[i]) b.className = 'hot';
@@ -1527,32 +1586,27 @@ if (typeof module !== 'undefined') module.exports = makeScene;
     let a = info[q];
     open(a.num + '장   /   ' + a.title);
     text('b', mm(a.start) + ' ~ ' + mm(a.start + a.d) + '    ·    ' + a.who);
-    text('p', a.say);
-    if (a.cue) text('p', '국장님  “' + a.cue + '”', 'cue');
+    if (a.ask) text('p', '존투   “' + a.ask + '”');
+    if (a.audio) {
+      text('p', '녹음 종료 · 이 장 ' + mm(a.audio) + ' / 발표 ' + mm(a.start + a.audio) + '부터 국장님', 'muted');
+      text('p', '국장님 차례   “' + a.reply + '”', 'cue');
+      text('p', a.ask ? a.say.slice(a.reply.length).trim() : '답하신 뒤 다음 장으로 넘기세요.');
+      if (!a.ask) text('p', '녹음 내용   /   ' + a.say, 'muted');
+    } else text('p', a.say);
+    if (a.cue) text('p', '설명 끝에   “' + a.cue + '”   →   한 장 넘기기', 'cue');
+    else if (a.num === 16) text('p', '이 장에서 인사하고 마칩니다.', 'muted');
+    else if (a.ask || info[q + 1]?.ask)
+      text('p', '설명을 마친 뒤 한 장 넘기세요.' + (info[q + 1]?.ask ? ' 다음 장은 존투가 먼저 묻습니다.' : ''), 'muted');
   }
   function help() {
-    open('현장 진행 · 존투 ' + edition + ' / ' + totalLabel);
-    text(
-      'p',
-      '1장에서 바로 시작합니다. 화살표·페이지 키·리모컨으로 한 장씩 진행합니다. 화면 오른쪽을 눌러도 다음 장으로 넘어갑니다. 녹음된 응답이므로 마이크는 필요 없습니다.',
-    );
-    text('b', '1장 끝   “존투, 요즘 공론장 어떠니?”');
-    text(
-      'p',
-      '넘기면 2장에서 “같은 버스, 다른 뉴스죠!”로 시작해 여성 앵커가 뉴스를 읽습니다. 총 ' +
-        info[1].d +
-        '초입니다. “내보낼까요?”가 끝나면 3장으로 넘겨 직접 답하세요.',
-    );
-    text('b', '9장 끝   “야 너 쇼츠도 만든다며?”');
-    text(
-      'p',
-      '넘기면 10장에서 “그럼요!”와 쇼츠 한 편이 이어집니다. “한 편 더요?”에 “됐다, 그만해.” 하고 넘기세요.',
-    );
-    text(
-      'p',
-      '← →  이전·다음    /    스페이스  다음 장    /    F  전체 화면    /    M  목차    /    N  대본\nP  일시정지·계속    /    R  답변 다시 듣기    /    C  자막    /    Esc  창 닫기\n다른 장으로 이동하면 즉시 정지합니다. 2장·10장을 다시 열면 첫마디부터 재생됩니다. 노트는 현재 화면에 열립니다.',
-      'muted',
-    );
+    open('대화형 진행 · 존투 ' + edition + ' / ' + totalLabel);
+    text('b', '녹음이 끝나고 연두색 ‘국장님 차례’가 뜨면 표시된 첫마디로 답하세요.');
+    text('p', '첫 장은 국장님이 시작합니다. 1·9장에서는 설명을 마친 뒤 하단 질문을 읽고 한 장 넘기세요. 5·8·13·16장은 존투가 먼저 묻습니다. 시간은 권장값입니다. 녹음은 마이크를 듣지 않으며, 직접 넘기기 전까지 다음 장으로 넘어가지 않습니다.');
+    for (const a of info.filter(s => s.audio)) {
+      text('b', a.num + '장   “' + (a.ask || base.sub[a.num].at(-1)[1]) + '”');
+      text('p', '이 장 ' + a.audio + '초 후   “' + a.reply + '”  ·  ' + (a.num === 16 ? '마무리' : a.ask ? '이어서 설명' : '답하고 한 장 넘김'));
+    }
+    text('p', '나머지 장은 바로 설명하세요. ‘바로 답하기’는 녹음만 멈춥니다. 장을 떠나면 소리가 멈추고, 다시 들어가면 처음부터 재생됩니다.\n← →  이전·다음    /    스페이스  다음 장    /    F  전체 화면    /    M  목차    /    N  공개 화면에 대본 표시\nP  일시정지·계속    /    R  다시 듣기    /    C  뉴스·쇼츠 자막    /    Esc  창 닫기', 'muted');
   }
   function zoom() {
     const n = name();
