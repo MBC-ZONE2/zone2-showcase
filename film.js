@@ -501,8 +501,13 @@
           [1, '#060c166e'],
         ]),
       );
-      zoneMark(img);
-      tag('AI 생성 이미지', 1624, 57, WHT, '#070c18b8', 23, 22);
+      if (k === 'land') {
+        coverMarks(box, grad, img, fit);
+        tag('AI 생성 이미지', 1624, 816, WHT, '#070c18b8', 23, 22);
+      } else {
+        zoneMark(img);
+        tag('AI 생성 이미지', 1624, 57, WHT, '#070c18b8', 23, 22);
+      }
     }
     function eye(s, x = 103, y = 285, z = WHT) {
       box(x, y - 29, 11, 29, SUN, 5);
@@ -592,8 +597,6 @@
     const scenes = {
       land() {
         widephoto('land', 1.095, 0.65);
-        box(400, 62, 2, 38, '#ffffff64');
-        publishers(fit, 437, 81);
         eye('2026 한국언론진흥재단 성과나눔회', 101, 319);
         rise('같은 뉴스,', 89, 512, 156, WHT, 0.04);
         rise('두 개의 거리.', 87, 694, 167, '#ffac7c', 0.27);
@@ -1518,7 +1521,7 @@
       intro.hidden = true;
       status();
       window.makeScene(C, I, base, Motion)(0, base.S[0].d, { clean: true, cover: true });
-      C.setAttribute('aria-label', 'ZONE-2 최종 발표 15장 · MBC충북과 옥천신문');
+      C.setAttribute('aria-label', '최종 발표 15장 · ' + logoNames);
     }
     function move(n) {
       if (mode === 'start') {

@@ -10,14 +10,14 @@ PPT·보고서·지표 원자료는 비공개 저장소 `MBC-ZONE2/zone2-showcas
 
 ## 성과나눔회 최종 발표 · 15장 (12월 18일)
 
-[첫 화면](https://mbc-zone2.github.io/zone2-showcase/) · [최종 발표](https://mbc-zone2.github.io/zone2-showcase/?mode=live&v=1218-logo15) · [짧은판](https://mbc-zone2.github.io/zone2-showcase/?mode=short&v=1218-logo15)
+[첫 화면](https://mbc-zone2.github.io/zone2-showcase/) · [최종 발표](https://mbc-zone2.github.io/zone2-showcase/?mode=live&v=1218-brand15) · [짧은판](https://mbc-zone2.github.io/zone2-showcase/?mode=short&v=1218-brand15)
 
 첫 화면에서 최종 발표, 짧은판 또는 기존 영상(3분 54초)을 선택합니다. 두 발표판은 같은 15장이며 2장 녹음 길이만 다릅니다. 기존 영상은 별도의 상영본입니다.
 
 - 2장: 존투와 12월 8일 「오늘의 충북」 두 보도 요약. 기본판 46초, 짧은판 31초입니다. 앵커 부분은 AI 재녹음으로 실제 방송 원음이 아닙니다.
 - 10장: 12월 6일 중부고속도로 쇼츠가 포함된 42초 영상입니다.
 - 5·8·12·15장: 존투가 3초 동안 먼저 질문합니다. 녹음이 끝나면 질문이 사라지고 같은 화면에서 기다립니다. 마이크나 음성 인식은 사용하지 않습니다.
-- 마지막 장: 방송미디어통신위원회, 한국언론진흥재단 순으로 로고를 표시합니다.
+- 첫 화면과 발표 1장 오른쪽 위, 마지막 장 왼쪽 아래에 방송미디어통신위원회, 한국언론진흥재단 순으로 로고를 표시합니다.
 
 ### 웹·통합 HTML 조작
 
@@ -31,7 +31,7 @@ PPT·보고서·지표 원자료는 비공개 저장소 `MBC-ZONE2/zone2-showcas
 - `app.js`의 `scenes`: 장별 그림·문구. `style.css`: 발표 조작부. `film.js`와 `film.css`: 선택 화면과 기존 영상입니다.
 - 존투 질문은 이전 판과 동일한 음원입니다. 5·8·12·15장 순서로 `media/ask-{05,08,13,16}-v6.mp3`를 씁니다. 음원 파일 끝의 번호는 현재 장 번호가 아닙니다.
 - 2장: `media/audio-bus-live-v7.mp3`와 `media/audio-bus-short-v7.mp3`. 10장: `media/video-shorts-v5.mp4`. 녹음을 바꿀 때는 자막 시각·파형·화면 전환 시각도 확인합니다.
-- 로고: `zoneMark()` 한 곳에서 위치와 크기를 정합니다(1920×1080 기준 왼쪽 96, 위 54, 폭 272px). `media/logo-*-white.png`는 어두운 배경, `media/logo-*-ink.png`는 밝은 배경에 원본 비율로 사용합니다. 사진은 `media/img-*`의 같은 파일명과 비율로 교체합니다.
+- 로고: `zoneMark()` 한 곳에서 위치와 크기를 정합니다(1920×1080 기준 왼쪽 96, 위 54, 폭 272px). ZONE-2는 숫자 2의 파란 그라데이션을 포함한 원본을 사용합니다. 어두운 배경은 `media/img-white.png`, 밝은 배경은 `media/img-zone.png`입니다. 매체와 기관만 배경에 따라 투명 단색 파일(`media/logo-*-white.png`, `media/logo-*-ink.png`)을 씁니다. 사진은 `media/img-*`의 같은 파일명과 비율로 교체합니다.
 
 | 장 | 이름 | 제목 |
 |---|---|---|

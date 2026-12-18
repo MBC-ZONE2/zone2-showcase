@@ -89,6 +89,7 @@ const Motion = (() => {
 if (typeof module !== 'undefined') module.exports = Motion;
 
 // 1920 × 1080 무대의 공통 로고 위치. 사진·도형 위에도 배경판 없이 얹는다.
+const logoNames = 'ZONE-2 · MBC충북 · 옥천신문 · 방송미디어통신위원회 · 한국언론진흥재단';
 function zoneMark(img, dark = true) {
   img(dark ? 'white' : 'zone', 96, 54, 272);
 }
@@ -99,6 +100,14 @@ function publishers(fit, x, cy) {
 function supporters(fit, x, cy) {
   fit('kmcc', x, cy - 34, 404, 68);
   fit('kpf', x + 462, cy - 46, 297, 62);
+}
+function coverMarks(box, grad, img, fit) {
+  // 산과 하늘 위에서도 흰 글자가 보이도록 사진 상단만 부드럽게 어둡게 한다.
+  box(0, 0, 1920, 268, grad(0, 0, 0, 268, [[0, '#030a18af'], [0.41, '#030a1887'], [1, '#030a1800']]));
+  zoneMark(img);
+  box(400, 62, 2, 38, '#ffffff64');
+  publishers(fit, 437, 81);
+  supporters(fit, 1065, 81);
 }
 function makeScene(canvas, I, B, M) {
   const c = canvas.getContext('2d'),
@@ -315,8 +324,13 @@ function makeScene(canvas, I, B, M) {
         ]),
       );
     }
-    zoneMark(img);
-    tag('AI 생성 이미지', 1624, 57, WHT, '#070c18b8', 23, 22);
+    if (k === 'bus') {
+      coverMarks(box, grad, img, fit);
+      tag('AI 생성 이미지', 1624, 892, WHT, '#070c18b8', 23, 22);
+    } else {
+      zoneMark(img);
+      tag('AI 생성 이미지', 1624, 57, WHT, '#070c18b8', 23, 22);
+    }
   }
   function eye(s, x = 103, y = 285, z = WHT) {
     box(x, y - 29, 11, 29, SUN, 5);
@@ -503,8 +517,6 @@ function makeScene(canvas, I, B, M) {
   const scenes = {
     open() {
       widephoto('bus', 1.074, 0.76);
-      box(400, 62, 2, 38, '#ffffff64');
-      publishers(fit, 437, 81);
       eye('2026 한국언론진흥재단 성과나눔회', 104, 306);
       rise('옥천에서 청주공항까지,', 92, 457, 92, WHT, 0.02, 1020, 8);
       rise('몇 번 갈아탈까요?', 87, 626, 137, '#ffb682', 0.16, 1075);
@@ -1426,6 +1438,8 @@ if (typeof module !== 'undefined') module.exports = makeScene;
       opts.sel = 1;
     }
     view.setAttribute('aria-label', info[q].title);
+    if (q === 0 || q === info.length - 1) view.setAttribute('aria-description', logoNames);
+    else view.removeAttribute('aria-description');
     bar();
     if (snd()) play(true);
     if (document.activeElement.tagName === 'BUTTON') document.activeElement.blur();
