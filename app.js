@@ -516,10 +516,9 @@ function makeScene(canvas, I, B, M) {
       bg('#080e20');
       const still = state.still,
         cues = B.sub[2],
-        back = !still && t >= cues.at(-1)[0],
-        pod = !still && !back && t >= cues[1][0],
-        summary = t >= cues.at(-3)[0],
-        local = cues.length > 6 && t >= cues[6][0],
+        back = !still && t >= cues.at(-2)[0],
+        pod = !still && !back && t >= cues[8][0],
+        local = pod && t >= cues[isShort ? 9 : 11][0],
         co = pod ? '#ffad78' : LIME;
       top(
         still ? '존투   ×   오늘의 충북' : pod ? '오늘의 충북    /    팟캐스트' : '존투    /    공론장',
@@ -527,31 +526,33 @@ function makeScene(canvas, I, B, M) {
         true,
       );
       let amp = voiceLine(2, 102, 803, 877, co, still);
-      const lines = back
-        ? ['', '내보낼까요?']
-        : !pod
-          ? ['같은 버스,', '다른 뉴스죠!']
-          : summary
-            ? ['광역 교통망과', '주민의 이동']
-            : local
+      const lines = still
+        ? ['광역버스 두 노선,', '옥천 주민에게는?']
+        : back
+          ? ['국장님, 바로', '내보내도 될까요?']
+          : pod
+            ? local
               ? ['옥천에서 한 번 타면', '공항까지 쭉']
-              : ['보은과 옥천에서', '공항으로 두 노선'];
+              : ['보은과 옥천에서', '공항으로 두 노선']
+            : t < cues[2][0]
+              ? ['안녕하세요,', '존투입니다.']
+              : t < cues[3][0]
+                ? ['충북 전체로 보면', '몇 개 노선일까요?']
+                : t < cues[6][0]
+                  ? ['여행 가방을 들었다면', '갈아타야 할까요?']
+                  : ['오늘의 충북,', '두 편집국의 답은?'];
       const label = still
         ? 'AI 에이전트와 아침 방송'
         : !pod
           ? 'AI 에이전트   /   존투'
-          : summary
-            ? '나란히 읽은 두 보도'
-            : local
-              ? '옥천신문이 본 일상'
-              : 'MBC충북이 본 교통망';
+          : local ? '옥천신문이 본 일상' : 'MBC충북이 본 교통망';
       circle(119, 257, 11, co);
       txt(label, 149, 268, 33, co, 7);
       txt(lines[0], 97, 437, 91, WHT, 8, 'left', 1020);
-      txt(lines[1], 92, back ? 522 : 594, 117, co, 9, 'left', 1025);
+      txt(lines[1], 92, 594, 117, co, 9, 'left', 1025);
       txt(
         pod
-          ? '2027년 7월 도입 예정   ·   12월 8일 방송 원고 재녹음'
+          ? '2027년 7월 도입 예정   ·   12월 8일 방송 요약 (AI 재녹음)'
           : back
             ? '공개 전, 편집국에 묻습니다.'
             : 'MBC충북  ×  옥천신문   /   충북광역버스',
@@ -564,12 +565,12 @@ function makeScene(canvas, I, B, M) {
       if (pod) {
         halo(1474, 528, 204, '#ff975c');
         phone('ep', 1473, 524, 335, 0.012 * Math.sin(t * 0.54));
-        const name = summary ? '크로스뷰' : local ? '옥천신문' : 'MBC충북';
+        const name = local ? '옥천신문' : 'MBC충북';
         box(1246, 642, 456, 100, '#ffae78', 16);
         txt(name, 1474, 708, 48, K, 9, 'center');
       } else pulseBall(1470, 525, 263, co, amp, '존투');
       if (still) {
-        txt('「오늘의 충북」   12월 8일 방송 원고 재녹음', 103, 921, 34, GREY, 6);
+        txt('「오늘의 충북」   12월 8일 방송 요약 (AI 재녹음)', 103, 921, 34, GREY, 6);
       } else caption(2);
     },
     show() {
@@ -1267,7 +1268,7 @@ if (typeof module !== 'undefined') module.exports = makeScene;
   if (!isLive) return;
   const edition = isShort ? '짧은판' : '기본판';
   const totalLabel = isShort ? shortTime : liveTime;
-  document.title = 'ZONE-2 | 성과나눔회 대화형 v6 · 존투 ' + edition;
+  document.title = 'ZONE-2 | 성과나눔회 대화형 v7 · 존투 ' + edition;
   const $ = (k) => document.getElementById(k),
     st = $('stage'),
     view = $('view'),
@@ -1286,7 +1287,7 @@ if (typeof module !== 'undefined') module.exports = makeScene;
     freeze();
     openMode(isShort ? 'live' : 'short');
   };
-  media[1].src = isShort ? 'media/audio-news-short-v5.mp3' : 'media/audio-news-live-v5.mp3';
+  media[1].src = isShort ? 'media/audio-bus-short-v7.mp3' : 'media/audio-bus-live-v7.mp3';
   media[9].src = 'media/video-shorts-v5.mp4';
   for (const [i, slide] of info.entries()) {
     if (slide.ask) media[i] = new Audio(slide.src);
