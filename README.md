@@ -10,7 +10,7 @@ PPT·보고서·지표 원자료는 비공개 저장소 `MBC-ZONE2/zone2-showcas
 
 ## 성과나눔회 최종 발표 · 15장 (12월 18일)
 
-[첫 화면](https://mbc-zone2.github.io/zone2-showcase/) · [최종 발표](https://mbc-zone2.github.io/zone2-showcase/?mode=live&v=1218-final15) · [짧은판](https://mbc-zone2.github.io/zone2-showcase/?mode=short&v=1218-final15)
+[첫 화면](https://mbc-zone2.github.io/zone2-showcase/) · [최종 발표](https://mbc-zone2.github.io/zone2-showcase/?mode=live&v=1218-final15-logo) · [짧은판](https://mbc-zone2.github.io/zone2-showcase/?mode=short&v=1218-final15-logo)
 
 첫 화면에서 최종 발표, 짧은판 또는 기존 영상(3분 54초)을 선택합니다. 두 발표판은 같은 15장이며 2장 녹음 길이만 다릅니다. 기존 영상은 별도의 상영본입니다.
 

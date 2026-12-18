@@ -101,6 +101,15 @@ function supporters(box, fit, x, y) {
   box(x + 436, y + 24, 2, 46, '#dce1e8');
   fit('kpf', x + 464, y + 13, 269, 68);
 }
+// 최종 PPT 15장판: 어두운 화면에서는 흰색 단색 로고를 상자 없이 씁니다.
+function publishersW(fit, x, y) {
+  fit('mbccbW', x, y + 18, 212, 52, 0);
+  fit('okinewsW', x + 248, y + 5, 190, 73, 0);
+}
+function supportersW(fit, x, y) {
+  fit('kmccW', x, y + 13, 402, 70, 0);
+  fit('kpfW', x + 463, y - 3, 293, 70, 0);
+}
 function makeScene(canvas, I, B, M) {
   const c = canvas.getContext('2d'),
     W = 1920,
@@ -503,7 +512,9 @@ function makeScene(canvas, I, B, M) {
         ]),
       );
       img('white', 98, 70, 218);
-      publishers(box, fit, 362, 48);
+      box(400, 60, 2, 42, '#ffffff66');
+      publishersW(fit, 439, 36);
+      supportersW(fit, 1065, 899);
       eye('2026 한국언론진흥재단 성과나눔회', 104, 306);
       rise('옥천에서 청주공항까지,', 92, 457, 92, WHT, 0.02, 1020, 8);
       rise('몇 번 갈아탈까요?', 87, 626, 137, '#ffb682', 0.16, 1075);
@@ -553,7 +564,7 @@ function makeScene(canvas, I, B, M) {
       if (pod || back) {
         txt(pod ? '2027년 7월 도입 예정   ·   12월 8일 방송 요약 (AI 재녹음)' : '공개 전, 편집국에 묻습니다.', 103, 688, 33, '#c1cde1', 6);
       } else {
-        publishers(box, fit, 103, 637);
+        publishersW(fit, 103, 637);
         txt('충북광역버스', 598, 695, 33, '#c1cde1', 6);
       }
       if (pod) {
@@ -631,7 +642,8 @@ function makeScene(canvas, I, B, M) {
           [1, '#050c1cf0'],
         ]),
       );
-      publishers(box, fit, 362, 48);
+      box(400, 60, 2, 42, '#ffffff66');
+      publishersW(fit, 439, 36);
       eye('옥천터미널에서 청주공항까지', 103, 286);
       rise('버스 한 번,', 92, 465, 133, WHT, 0.09, 1040);
       rise('환승은 0번.', 88, 644, 153, '#ffbc87', 0.19, 1044);
@@ -643,9 +655,9 @@ function makeScene(canvas, I, B, M) {
         img('qr', -230, -230, 460, 460);
         txt('mbcok.com', 0, 335, 56, WHT, 9, 'center');
       });
-      supporters(box, fit, 104, 827);
-      txt('기술 협력   여명거리 · 무피', 1814, 874, 26, '#edf1fb', 6, 'right');
-      txt('AI 음성 · AI 생성 이미지    /    기사 원문·사진은 각 매체의 저작물입니다.', 1814, 914, 24, '#e3eaf6', 5, 'right', 900);
+      supportersW(fit, 1065, 899);
+      txt('기술 협력   여명거리 · 무피', 104, 868, 26, '#edf1fb', 6, 'left');
+      txt('AI 음성 · AI 생성 이미지    /    기사 원문·사진은 각 매체의 저작물입니다.', 104, 906, 24, '#e3eaf6', 5, 'left', 1000);
     },
     cross() {
       bg(P);
@@ -1035,7 +1047,7 @@ function makeScene(canvas, I, B, M) {
     local() {
       bg('#092fbe');
       top('시범 운영 피드백', '서비스 개선 사례', true);
-      publishers(box, fit, 1075, 36);
+      publishersW(fit, 1099, 36);
       let p = state.sel ?? go(at(2, -0.81), 1);
       if (p < 1)
         alpha(1 - p, () => {
