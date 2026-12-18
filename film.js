@@ -467,9 +467,9 @@
     }
     function top(name, sub, dark = false) {
       const ink = dark ? WHT : K;
-      img(dark ? 'white' : 'zone', 96, 62, 185);
-      box(312, 63, 2, 35, dark ? '#ffffff64' : '#b2b6bd');
-      txt(name, 346, 92, 28, ink, 7);
+      zoneMark(img, dark);
+      box(400, 62, 2, 38, dark ? '#ffffff64' : '#b2b6bd');
+      txt(name, 434, 92, 28, ink, 7);
       txt(sub, 1821, 92, 27, dark ? '#e4eaf5' : SUB, 6, 'right', 880);
       box(96, 132, 1728, 2, dark ? '#ffffff3a' : '#12294530');
     }
@@ -501,8 +501,9 @@
           [1, '#060c166e'],
         ]),
       );
-      img('white', 98, 70, 218);
-      tag('AI 생성 이미지', 1624, 64, WHT, '#070c18b8', 23, 22);
+      if (k === 'land') coverMarks(box, grad, img, fit, 886);
+      else zoneMark(img);
+      tag('AI 생성 이미지', 1624, 57, WHT, '#070c18b8', 23, 22);
     }
     function eye(s, x = 103, y = 285, z = WHT) {
       box(x, y - 29, 11, 29, SUN, 5);
@@ -592,7 +593,6 @@
     const scenes = {
       land() {
         widephoto('land', 1.095, 0.65);
-        publishers(box, fit, 362, 48);
         eye('2026 한국언론진흥재단 성과나눔회', 101, 319);
         rise('같은 뉴스,', 89, 512, 156, WHT, 0.04);
         rise('두 개의 거리.', 87, 694, 167, '#ffac7c', 0.27);
@@ -635,8 +635,7 @@
           let off = o ? at(1, -0.34) : 0.18;
           let a = t - off;
           txt(o ? '기초' : '광역', cx - 145, 219, 36, ink, 7, 'center');
-          box(cx - 76, 161, 256, 88, WHT, 12);
-          fit(o ? 'okinews' : 'mbccb', cx - 54, 171, 212, 68);
+          fit(o ? 'okinews' : 'mbccb', cx - 67, o ? 161 : 166, 221, 78);
           rise(o ? '공항까지' : '충북을 잇는', cx, 350, 71, ink, 0.12 + o * 0.16, lim, 8, 'center');
           rise(o ? '버스 한 번' : '두 개의 노선', cx, 467, 108, ink, 0.26 + o * 0.16, lim, 9, 'center');
           const q = out(0.66 + o * 0.15, 0.85);
@@ -663,8 +662,8 @@
         box(x - 2, 0, 4, H, P);
         circle(x, 498, 53, P);
         arrows(x, 498, K);
-        img('white', 94, 69, 190);
-        txt('크로스뷰   /   12.03 공개', 1820, 100, 30, K, 7, 'right');
+        zoneMark(img);
+        txt('크로스뷰   /   12.03 공개', 1820, 92, 30, K, 7, 'right');
         txt('MBC충북 보도 요약', x / 2, 892, 26, WHT, 6, 'center');
         txt('옥천신문 보도 요약', x + (W - x) / 2, 892, 26, K, 6, 'center');
         tap(x, 498, at(1, -0.38));
@@ -1049,7 +1048,7 @@
       local() {
         bg('#092fbe');
         top('시범 운영 피드백', '서비스 개선 사례', true);
-        publishers(box, fit, 1075, 36);
+        publishers(fit, 1100, 81);
         let p = state.sel ?? go(at(2, -0.81), 1);
         if (p < 1)
           alpha(1 - p, () => {
@@ -1217,34 +1216,27 @@
       },
       end() {
         bg('#0b0d12');
-        let v = go(5.36, 1.1),
-          p = go(0.36, 1.42);
+        const v = go(5.36, 1.1);
         if (I.film) {
           save(() => {
             c.globalAlpha = 0.87 * (1 - v);
             img(I.film, -236, 46, 1700, 956);
           });
         }
-        alpha(v, () => {
-          box(65, 283, 1038, 423, '#0b0d12');
-          img('white', 182, 436, 868);
-        });
-        txt('2026 디지털 미디어 서비스 개발 지원사업', 100, 108, 29, '#d6ddea', 6);
-        txt('성과나눔회   /   2026. 12. 22', 1818, 108, 29, '#d6ddea', 6, 'right');
-        box(98, 154, 1720, 2, '#ffffff43');
+        top('2026 디지털 미디어 서비스 개발 지원사업', '성과나눔회   /   2026. 12. 22', true);
         rise('매일 다시 찾는 지역 뉴스로.', 97, 303, 78, WHT, 0.18, 1085);
-        publishers(box, fit, 100, 658);
-        txt('기술 협력    여명거리 · 무피', 604, 713, 28, GREY, 6);
-        supporters(box, fit, 100, 766);
+        alpha(v, () => tr(100, 491, 1.95, 0, () => publishers(fit, 0, 0)));
+        supporters(fit, 886);
+        txt('기술 협력    여명거리 · 무피', 104, 829, 28, GREY, 6);
         let q = sp(t - 1.58, 1.15, 0.28);
-        tr(1507, 524, 0.84 + 0.16 * q, 0, () => {
+        tr(1507, 466, 0.84 + 0.16 * q, 0, () => {
           alpha(q, () => {
             box(-252, -251, 504, 502, WHT, 29);
             img('qr', -226, -226, 452, 452);
             txt('mbcok.com', 0, 330, 57, AZ, 9, 'center');
           });
         });
-        box(98, 900, 1720, 2, '#ffffff35');
+        box(98, 934, 1720, 2, '#ffffff35');
         alpha(go(9.54, 0.55), () => {
           txt('기사 원문과 사진은 각 매체의 저작물입니다.', 99, 981, 26, GREY, 5);
           txt('AI 음성  ·  ElevenLabs     /     AI 생성 이미지 사용', 1820, 981, 25, GREY, 5, 'right');
@@ -1525,7 +1517,7 @@
       intro.hidden = true;
       status();
       window.makeScene(C, I, base, Motion)(0, base.S[0].d, { clean: true, cover: true });
-      C.setAttribute('aria-label', 'ZONE-2 최종 발표 15장 · MBC충북과 옥천신문');
+      C.setAttribute('aria-label', '최종 발표 15장 · ' + logoNames);
     }
     function move(n) {
       if (mode === 'start') {
