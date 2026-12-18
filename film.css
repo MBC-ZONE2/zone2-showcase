@@ -81,10 +81,10 @@ body [hidden] {
   border-radius: 9cqw;
   font: 1.72cqw p7;
 }
-#start #launch {
-  background: #fff;
+#start #live {
+  background: #d5ff65;
   color: #07142c;
-  border-color: white;
+  border-color: #d5ff65;
 }
 #start button:hover {
   background: #0655ff !important;
@@ -350,11 +350,7 @@ svg {
   margin: 0 0.45cqw;
 }
 
-#start #brief {
-  background: #d5ff65;
-  color: #07142c;
-  border-color: #d5ff65;
-}
+
 #start button:hover {
   border-color: transparent !important;
 }

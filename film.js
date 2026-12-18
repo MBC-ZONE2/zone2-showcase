@@ -592,7 +592,7 @@
     const scenes = {
       land() {
         widephoto('land', 1.095, 0.65);
-        txt('MBC충북   ×   옥천신문', 357, 107, 30, WHT, 7);
+        publishers(box, fit, 362, 48);
         eye('2026 한국언론진흥재단 성과나눔회', 101, 319);
         rise('같은 뉴스,', 89, 512, 156, WHT, 0.04);
         rise('두 개의 거리.', 87, 694, 167, '#ffac7c', 0.27);
@@ -634,7 +634,9 @@
             p = E((w - 550) / 390);
           let off = o ? at(1, -0.34) : 0.18;
           let a = t - off;
-          txt(o ? '기초     /     옥천신문' : '광역     /     MBC충북', cx, 223, 38, ink, 7, 'center', lim);
+          txt(o ? '기초' : '광역', cx - 145, 219, 36, ink, 7, 'center');
+          box(cx - 76, 161, 256, 88, WHT, 12);
+          fit(o ? 'okinews' : 'mbccb', cx - 54, 171, 212, 68);
           rise(o ? '공항까지' : '충북을 잇는', cx, 350, 71, ink, 0.12 + o * 0.16, lim, 8, 'center');
           rise(o ? '버스 한 번' : '두 개의 노선', cx, 467, 108, ink, 0.26 + o * 0.16, lim, 9, 'center');
           const q = out(0.66 + o * 0.15, 0.85);
@@ -651,7 +653,7 @@
               if (o) {
                 box(-ww / 2, 23, ww, 2, '#cbd0d9');
                 txt('2026.12.01', -ww / 2, 79, 29, SUB, 6);
-                txt('옥천신문', ww / 2, 79, 28, K, 8, 'right');
+                fit('okinews', ww / 2 - 150, 36, 148, 60, 1);
               }
             },
           );
@@ -1046,7 +1048,8 @@
       },
       local() {
         bg('#092fbe');
-        top('시범 운영 피드백', 'MBC충북 · 옥천신문       /       서비스 개선 사례', true);
+        top('시범 운영 피드백', '서비스 개선 사례', true);
+        publishers(box, fit, 1075, 36);
         let p = state.sel ?? go(at(2, -0.81), 1);
         if (p < 1)
           alpha(1 - p, () => {
@@ -1230,9 +1233,9 @@
         txt('성과나눔회   /   2026. 12. 22', 1818, 108, 29, '#d6ddea', 6, 'right');
         box(98, 154, 1720, 2, '#ffffff43');
         rise('매일 다시 찾는 지역 뉴스로.', 97, 303, 78, WHT, 0.18, 1085);
-        rise('MBC충북    ×    옥천신문', 102, 737, 50, WHT, 0.55, 1007, 8);
-        txt('기술 협력    여명거리 · 무피', 105, 832, 28, GREY, 6);
-        txt('개발 지원    한국언론진흥재단', 526, 832, 28, GREY, 6);
+        publishers(box, fit, 100, 658);
+        txt('기술 협력    여명거리 · 무피', 604, 713, 28, GREY, 6);
+        supporters(box, fit, 100, 766);
         let q = sp(t - 1.58, 1.15, 0.28);
         tr(1507, 524, 0.84 + 0.16 * q, 0, () => {
           alpha(q, () => {
@@ -1521,7 +1524,8 @@
       mode = 'start';
       intro.hidden = true;
       status();
-      draw(0, 6.55, { noWipe: true });
+      window.makeScene(C, I, base, Motion)(0, base.S[0].d, { clean: true, cover: true });
+      C.setAttribute('aria-label', 'ZONE-2 최종 발표 15장 · MBC충북과 옥천신문');
     }
     function move(n) {
       if (mode === 'start') {
@@ -1643,8 +1647,8 @@
       stop();
       openMode('short');
     };
-    $('liveTime').textContent = '기본판 · ' + liveTime;
-    $('briefTime').textContent = shortTime;
+    $('liveTime').textContent = info.length + '장 · 기본판';
+    $('briefTime').textContent = '2장 음성 31초';
     async function init() {
       await Promise.all([
         ...Object.entries(files).map(async ([k, v]) => {
