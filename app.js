@@ -1217,30 +1217,31 @@ function makeScene(canvas, I, B, M) {
 if (typeof module !== 'undefined') module.exports = makeScene;
 (() => {
   'use strict';
-  if (!isLive) return;
+  if (typeof document === 'undefined') return;
   const edition = isShort ? '짧은판' : '기본판';
   const totalLabel = info.length + '장';
-  document.title = 'ZONE-2 | 성과나눔회 최종 발표 · ' + edition;
+  document.title = 'ZONE-2 | 성과나눔회 최종 발표 · ' + edition + ' ' + totalLabel + ' · 브랜드 영상 포함';
   const $ = (k) => document.getElementById(k),
     st = $('stage'),
     view = $('view'),
     dlg = $('dlg'),
     body = $('body'),
-    media = { 1: $('pod'), 9: $('short') },
+    media = { 1: $('pod'), 9: $('short'), 15: $('brand') },
     I = { clip: media[9] },
     ctx = view.getContext('2d'),
     last = document.createElement('canvas');
-  $('front').onclick = () => {
-    freeze();
-    openMode('');
-  };
+  $('front').onclick = () => go(0);
   $('variant').textContent = isShort ? '기본판으로' : '짧은판으로';
   $('variant').onclick = () => {
     freeze();
-    openMode(isShort ? 'live' : 'short');
+    const params = new URLSearchParams(location.search);
+    params.set('mode', isShort ? 'live' : 'short');
+    params.set('v', '1219-final');
+    location.search = params.toString();
   };
   media[1].src = isShort ? 'media/audio-bus-short-v7.mp3' : 'media/audio-bus-live-v7.mp3';
   media[9].src = 'media/video-shorts-v5.mp4';
+  media[15].volume = 0.8;
   for (const [i, slide] of info.entries()) {
     if (slide.ask) media[i] = new Audio(slide.src);
     if (media[i]) media[i].onended = () => {
@@ -1343,7 +1344,7 @@ if (typeof module !== 'undefined') module.exports = makeScene;
     if (m.paused) play();
     else {
       m.pause();
-      toast('일시정지   /   P 계속 듣기');
+      toast('일시정지   /   P 계속 재생');
     }
     wake(1500);
   }
@@ -1373,8 +1374,8 @@ if (typeof module !== 'undefined') module.exports = makeScene;
     $('count').textContent = m ? '' : q === 0 ? edition + ' · ' + totalLabel : '';
     if (m && !handed) {
       button('일시정지', toggle).id = 'hold';
-      button('다시 듣기', () => play(true));
-      if (!slide.ask) button(sub ? '자막 끄기' : '자막 켜기', () => {
+      button('다시 재생', () => play(true));
+      if (!slide.ask && n !== 'brand') button(sub ? '자막 끄기' : '자막 켜기', () => {
         sub = !sub;
         bar();
       });
@@ -1382,7 +1383,7 @@ if (typeof module !== 'undefined') module.exports = makeScene;
       return;
     }
     if (m) {
-      button('다시 듣기', () => play(true));
+      button('다시 재생', () => play(true));
       $('count').textContent = '재생 완료';
     }
     if (flip[n])
@@ -1437,7 +1438,8 @@ if (typeof module !== 'undefined') module.exports = makeScene;
       opts.sel = 1;
     }
     view.setAttribute('aria-label', info[q].title);
-    if (q === 0 || q === info.length - 1) view.setAttribute('aria-description', logoNames);
+    media[15].hidden = name() !== 'brand';
+    if (q === 0 || name() === 'close') view.setAttribute('aria-description', logoNames);
     else view.removeAttribute('aria-description');
     bar();
     if (snd()) play(true);
@@ -1458,11 +1460,13 @@ if (typeof module !== 'undefined') module.exports = makeScene;
       t = timed ? (handed ? slide.audio : m.currentTime) : Math.min(b.d - 0.09, u * (b.d / 2.36) + 0.14);
     if (!timed && (reduce || handed)) t = b.d - 0.09;
     if (m && !handed) {
-      const l = m.ended ? '다시 듣기' : m.paused ? '계속 듣기' : '일시정지';
+      const l = m.ended ? '다시 재생' : m.paused ? '계속 재생' : '일시정지';
       if ($('hold').textContent !== l) $('hold').textContent = l;
       const cc = mm(m.currentTime) + ' / ' + mm(slide.audio);
       if ($('count').textContent !== cc) $('count').textContent = cc;
     }
+    // 브랜드 영상은 캔버스 위에서 원본 비율과 프레임 속도로 직접 재생한다.
+    if (name() === 'brand') return;
     draw(q, t, { ...opts, sub, ended: handed });
     if (!reduce && q > 0 && u < 0.38) {
       let k = Motion.ease(u / 0.38);
@@ -1523,7 +1527,10 @@ if (typeof module !== 'undefined') module.exports = makeScene;
       b.innerHTML = '<b>' + String(i + 1).padStart(2, '0') + '</b>';
       b.append(a.title);
       let sm = document.createElement('small');
-      sm.textContent = a.audio ? (a.id === 'show' ? '영상 ' : '음성 ') + a.audio + '초' : '';
+      if (a.audio) {
+        const kind = a.id === 'brand' ? '' : a.id === 'show' ? '영상 ' : '음성 ';
+        sm.textContent = kind + a.audio + '초';
+      }
       b.append(sm);
       b.onclick = () => go(i);
       if (media[i]) b.className = 'hot';
@@ -1535,14 +1542,17 @@ if (typeof module !== 'undefined') module.exports = makeScene;
   function note() {
     const a = info[q];
     open(a.num + '장   /   ' + a.title);
-    if (a.audio) text('p', (a.ask ? '존투 질문' : a.id === 'show' ? '영상' : '음성') + ' 자동 재생 · ' + a.audio + '초');
-    text('p', a.num === info.length ? '마지막 장입니다.' : '오른쪽 화살표나 스페이스를 누르면 다음 장으로 넘어갑니다.', 'muted');
+    if (a.audio) text('p', (a.ask ? '존투 질문' : media[q] instanceof HTMLVideoElement ? '영상' : '음성') + ' 자동 재생 · ' + a.audio + '초');
+    const guide = a.id === 'brand' ? '마지막 장입니다. P는 일시정지·계속, R은 처음부터 다시 재생합니다.'
+      : a.id === 'close' ? '한 장 더 넘기면 브랜드 영상이 나옵니다.'
+      : '오른쪽 화살표나 스페이스를 누르면 다음 장으로 넘어갑니다.';
+    text('p', guide, 'muted');
   }
   function help() {
     open('발표 방법 · ' + edition + ' / ' + totalLabel);
-    text('b', '모든 장은 직접 넘깁니다. 녹음이 끝나도 화면은 그대로 유지됩니다.');
-    text('p', '2장 음성 ' + info[1].audio + '초 · 10장 영상 ' + info[9].audio + '초\n5·8·12·15장에서는 존투의 질문이 3초 동안 재생됩니다.');
-    text('p', '‘재생 끝내기’는 녹음만 멈춥니다. 장을 떠나면 소리가 멈추고 다시 들어가면 처음부터 재생됩니다.\n← →  이전·다음    /    스페이스  다음 장    /    F  전체 화면    /    M  목차    /    N  진행 안내\nP  일시정지·계속    /    R  다시 듣기    /    C  뉴스·쇼츠 자막    /    Esc  창 닫기', 'muted');
+    text('b', '모든 장은 직접 넘깁니다. 소리와 영상은 해당 장에 들어갈 때 재생됩니다.');
+    text('p', '2장 음성 ' + info[1].audio + '초 · 10장 영상 ' + info[9].audio + '초\n5·8·12·15장에서는 존투의 질문이 3초 동안 재생됩니다.\n15장에서 한 장 더 넘기면 16장의 브랜드 영상이 소리와 함께 재생됩니다. 영상이 끝나면 마지막 화면에서 멈춥니다.');
+    text('p', '‘재생 끝내기’는 현재 장의 소리와 영상만 멈춥니다. 장을 떠나면 소리가 멈추고 다시 들어가면 처음부터 재생됩니다.\n← →  이전·다음    /    스페이스  다음 장    /    F  전체 화면    /    M  목차    /    N  진행 안내\nP  일시정지·계속    /    R  다시 재생    /    C  뉴스·쇼츠 자막    /    Esc  창 닫기', 'muted');
   }
   function zoom() {
     const n = name();
@@ -1653,6 +1663,10 @@ if (typeof module !== 'undefined') module.exports = makeScene;
     if (name() === 'shorts' && x > 0.052 && x < 0.95 && y > 0.72 && y < 0.82) {
       opts.index = Math.floor(((x - 0.052) / 0.898) * 43);
       paint(performance.now());
+      return;
+    }
+    if (name() === 'brand' && x >= 0.18) {
+      toggle();
       return;
     }
     go(q + (x < 0.18 ? -1 : 1));

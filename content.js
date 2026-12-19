@@ -88,6 +88,12 @@ const info = [
     "audio": 3,
     "ask": "그래서, 공항까지 몇 번 갈아타요?",
     "src": "media/ask-16-v6.mp3"
+  },
+  {
+    "num": 16,
+    "id": "brand",
+    "title": "ZONE-2 브랜드 영상",
+    "audio": 13.15
   }
 ];
 
@@ -233,6 +239,10 @@ const base = {
         0.5,
         0.6
       ]
+    },
+    {
+      "id": "brand",
+      "d": 13.15
     }
   ],
   Y: [
@@ -1503,7 +1513,7 @@ const sources = {
   "bars": "media/img-bars.png"
 };
 
-// 최종 발표와 짧은판은 같은 15장입니다. 2장 자동 재생 구간만 다릅니다.
+// 최종 발표와 짧은판은 같은 16장입니다. 2장 자동 재생 구간만 다릅니다.
 if (isShort) {
   info[1].audio = base.S[1].d = 31;
   base.sub[2] = [
